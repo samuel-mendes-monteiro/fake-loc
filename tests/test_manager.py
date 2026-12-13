@@ -312,3 +312,21 @@ async def test_stale_tunnel_is_used_after_grace(make):
     backend.devices = [IPHONE]
     await wait_until(lambda: len(backend.sessions) == 2, timeout=1.0)
     await wait_state(mgr, State.PRONTO)
+
+
+async def test_switch_device_does_not_carry_location(make):
+    # Trocar de iPhone não pode mandar a localização simulada do primeiro para o segundo.
+    backend = FakeBackend([IPHONE, OTHER])
+    mgr = await make(backend)
+    await wait_state(mgr, State.ESCOLHENDO_APARELHO)
+    await mgr.choose_device(IPHONE.udid)
+    await wait_state(mgr, State.PRONTO)
+    await mgr.set_location(A)
+    assert mgr.status().state == State.LOCALIZACAO_ATIVA
+
+    await mgr.choose_device(OTHER.udid)
+    await wait_until(lambda: mgr.status().device == OTHER and mgr.status().state == State.PRONTO)
+    other_session = backend.sessions[-1]
+    assert other_session.info == OTHER
+    assert not any(c[0] == "set" for c in other_session.calls)
+    assert len(mgr.status().candidates) == 2

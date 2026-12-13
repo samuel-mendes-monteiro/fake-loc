@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { statusView } from "./status";
+import { chooserView, statusView } from "./status";
 import type { Status } from "./types";
 
 const DEV = { udid: "U", name: "iPhone de Samuel", model: "iPhone 14 Pro", ios_version: "27.2.1" };
@@ -41,5 +41,30 @@ describe("statusView", () => {
   });
   it("deviceLabel junta nome, modelo e iOS", () => {
     expect(statusView(base).deviceLabel).toBe("iPhone de Samuel · iPhone 14 Pro · iOS 27.2.1");
+  });
+});
+
+describe("chooserView", () => {
+  const A = { udid: "A", name: "iPhone de Ana", model: "iPhone 14 Pro", ios_version: "27.2.1" };
+  const B = { udid: "B", name: "iPhone de Bia", model: "iPhone 15", ios_version: "27.1" };
+  const st = (over: Partial<Status>): Status => ({
+    state: "pronto", device: null, location: null, error: null, candidates: [], last_applied: null, ...over,
+  });
+
+  it("escondido com um iPhone só", () => {
+    expect(chooserView(st({ device: A, candidates: [A] })).visible).toBe(false);
+  });
+  it("visível com dois iPhones, mesmo já usando um", () => {
+    const v = chooserView(st({ state: "localizacao_ativa", device: A, candidates: [A, B] }));
+    expect(v.visible).toBe(true);
+    expect(v.items).toEqual([
+      { udid: "A", label: "iPhone de Ana (iPhone 14 Pro)", current: true },
+      { udid: "B", label: "iPhone de Bia (iPhone 15)", current: false },
+    ]);
+  });
+  it("na escolha inicial, nenhum é o atual", () => {
+    const v = chooserView(st({ state: "escolhendo_aparelho", candidates: [A, B] }));
+    expect(v.visible).toBe(true);
+    expect(v.items.every((i) => !i.current)).toBe(true);
   });
 });

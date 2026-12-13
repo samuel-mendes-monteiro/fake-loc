@@ -30,3 +30,19 @@ export function statusView(s: Status): StatusView {
       return view("red", s.error?.message ?? "Erro desconhecido.");
   }
 }
+
+export interface ChooserItem {
+  udid: string;
+  label: string;
+  current: boolean;
+}
+
+/** Seletor de iPhone: aparece sempre que houver mais de um no cabo, para dar para trocar a qualquer momento. */
+export function chooserView(s: Status): { visible: boolean; items: ChooserItem[] } {
+  const items = s.candidates.map((d) => ({
+    udid: d.udid,
+    label: `${d.name} (${d.model})`,
+    current: s.device?.udid === d.udid,
+  }));
+  return { visible: items.length > 1, items };
+}

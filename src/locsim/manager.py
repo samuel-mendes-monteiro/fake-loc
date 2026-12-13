@@ -97,6 +97,10 @@ class DeviceManager:
     async def choose_device(self, udid: str) -> None:
         if udid not in {d.udid for d in self._status.candidates}:
             raise LocsimError("UNKNOWN_DEVICE", "Esse iPhone não está mais conectado.")
+        current = self._status.device.udid if self._status.device is not None else None
+        if current is not None and current != udid:
+            # a localização escolhida era para o outro iPhone: não reaplicar neste
+            self._desired = None
         self._chosen = udid
 
     async def reveal_developer_mode(self) -> None:

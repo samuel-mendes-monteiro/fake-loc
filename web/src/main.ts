@@ -4,7 +4,7 @@ import * as favorites from "./favorites";
 import { clearCandidate, initMap, showActive } from "./map";
 import { initSearch } from "./search";
 import { initThemeButton } from "./theme";
-import { statusView } from "./status";
+import { chooserView, statusView } from "./status";
 import type { Status } from "./types";
 import "./style.css";
 
@@ -28,13 +28,24 @@ function render(s: Status): void {
   ($("clear") as HTMLButtonElement).disabled = s.state !== "localizacao_ativa";
   showActive(s.state === "localizacao_ativa" ? s.location : null);
 
+  const chooser = chooserView(s);
   const choose = $("choose");
-  choose.hidden = s.state !== "escolhendo_aparelho";
+  choose.hidden = !chooser.visible;
+  const label = document.createElement("span");
+  label.className = "choose-label";
+  label.textContent = "iPhone:";
   choose.replaceChildren(
-    ...s.candidates.map((d) => {
+    label,
+    ...chooser.items.map((item) => {
       const b = document.createElement("button");
-      b.textContent = `${d.name} (${d.model})`;
-      b.onclick = () => api.chooseDevice(d.udid).catch(showError);
+      b.textContent = item.label;
+      if (item.current) {
+        b.className = "primary";
+        b.disabled = true;
+        b.title = "Em uso";
+      } else {
+        b.onclick = () => api.chooseDevice(item.udid).catch(showError);
+      }
       return b;
     }),
   );
