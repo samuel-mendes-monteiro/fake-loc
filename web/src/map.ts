@@ -69,15 +69,3 @@ export function showActive(loc: Loc | null): void {
 export function flyTo(lat: number, lon: number): void {
   map.flyTo([lat, lon], Math.max(map.getZoom(), 15));
 }
-
-export function candidateOrActive(): Loc | null {
-  if (candidate) {
-    const p = candidate.getLatLng();
-    return { lat: p.lat, lon: p.lng };
-  }
-  if (active) {
-    const p = active.getLatLng();
-    return { lat: p.lat, lon: p.lng };
-  }
-  return null;
-}

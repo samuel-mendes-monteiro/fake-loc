@@ -1,6 +1,8 @@
 import * as api from "./api";
 import { ApiError } from "./api";
-import { candidateOrActive, clearCandidate, initMap, showActive } from "./map";
+import * as favorites from "./favorites";
+import { clearCandidate, initMap, showActive } from "./map";
+import { initSearch } from "./search";
 import { statusView } from "./status";
 import type { Status } from "./types";
 import "./style.css";
@@ -50,9 +52,12 @@ async function main(): Promise<void> {
   const first = await api.getStatus().catch(() => null);
   initMap($("map"), first?.location ?? first?.last_applied ?? null, {
     onGo: goTo,
-    onSave: (lat, lon) => saveFavorite(lat, lon),
+    onSave: (lat, lon) => void favorites.save(lat, lon),
   });
   if (first) render(first);
+
+  initSearch($("search") as HTMLInputElement, $("results"), showError);
+  favorites.initFavorites($("favorites"), { onApply: goTo, onError: showError });
 
   $("reveal").onclick = () => api.revealDeveloperMode().catch(showError);
   $("clear").onclick = () => api.clearLocation().then(render).catch(showError);
@@ -61,12 +66,6 @@ async function main(): Promise<void> {
     $("status").className = "status red";
     $("status-text").textContent = "O locsim não está respondendo. Ele ainda está rodando no terminal?";
   });
-}
-
-// Favoritos e busca entram na Task 10; até lá, salvar só avisa.
-function saveFavorite(_lat: number, _lon: number): void {
-  void candidateOrActive;
-  showError(new ApiError("TODO", "Favoritos chegam na próxima etapa.", null));
 }
 
 void main();
