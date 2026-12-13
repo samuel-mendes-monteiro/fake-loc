@@ -1,60 +1,64 @@
 # Fake Loc
 
-Simula a localização do iPhone pelo Mac: um mapa onde um clique muda o GPS do aparelho.
+Simulate your iPhone's location from your Mac: a map where one click moves the device's GPS.
 
-<sub>Antes chamado **locsim**.</sub>
+<sub>Formerly called **locsim**.</sub>
 
-![Fake Loc no modo escuro, com a localização simulada na Avenida Paulista](docs/img/fakeloc-dark.jpg)
+![Fake Loc in dark mode, with the simulated location on Avenida Paulista](docs/img/fakeloc-dark.jpg)
 
-<sub>Imagem gerada com um iPhone de demonstração (`scripts/demo_server.py`). Também há a
-[versão no modo claro](docs/img/fakeloc-light.jpg).</sub>
+<sub>Screenshot made with a demo iPhone (`scripts/demo_server.py`). There is also a
+[light mode version](docs/img/fakeloc-light.jpg).</sub>
 
-## O problema
+## The problem
 
-Dá para mudar a localização do iPhone pelo Mac com o [pymobiledevice3](https://github.com/doronz88/pymobiledevice3),
-mas o caminho é trabalhoso:
+You can change your iPhone's location from a Mac with [pymobiledevice3](https://github.com/doronz88/pymobiledevice3),
+but it takes a lot of work:
 
-- abrir **três terminais** e rodar comandos longos, na ordem certa, com `sudo`;
-- copiar coordenadas do Google Maps e colar no comando;
-- lidar com erros confusos (`TimeoutError`, a pergunta "Choose device", túnel que cai quando o cabo sai);
-- cuidar para não mexer no aparelho errado (outro iPhone na mesma rede também aparece na lista).
+- opening **three terminals** and running long commands, in the right order, with `sudo`;
+- copying coordinates from Google Maps and pasting them into the command;
+- dealing with confusing errors (`TimeoutError`, the "Choose device" prompt, a tunnel that dies when the cable
+  comes out);
+- making sure you don't touch the wrong device (another iPhone on the same network also shows up in the list).
 
-## A ideia
+## The idea
 
-Um **único comando** que faz tudo isso sozinho e mostra um **mapa**: você clica num lugar e o iPhone passa a
-estar lá. Sem copiar coordenadas, sem terminais extras e com mensagens de erro em português que dizem o que fazer.
+**One command** that does all of that by itself and shows a **map**: click a place and the iPhone is there. No
+copying coordinates, no extra terminals, and error messages that tell you what to do.
 
-O Fake Loc não reinventa a comunicação com o iPhone: ele usa o `pymobiledevice3` como biblioteca e cuida da parte
-que faltava, a experiência de uso.
+Fake Loc doesn't reinvent how to talk to the iPhone: it uses `pymobiledevice3` as a library and takes care of
+what was missing, the user experience.
 
-## O que eu fiz
+## What I built
 
-- **App do Mac** (Electron): abre com um clique pelo Launchpad, pede a senha do Mac e mostra o mapa numa janela
-  própria.
-- **Interface web** (TypeScript + Vite + Leaflet): mapa do OpenStreetMap, busca de endereços, favoritos, botão
-  "Voltar à localização real" e modo escuro.
-- **Barra de status** sempre visível: verde só quando o iPhone confirmou a localização, amarelo enquanto conecta,
-  vermelho quando você precisa agir.
-- **Backend em Python** (FastAPI): cria o túnel com o iPhone (iOS 17+), monta a imagem de desenvolvedor e envia
-  a localização, tudo pelo `pymobiledevice3`.
-- **Reconexão automática:** se o cabo sair e voltar, o Fake Loc recria a conexão e reaplica o último ponto.
-- **Só cabo USB:** nunca age em aparelhos conectados pelo Wi-Fi, o que evita mexer no iPhone errado.
-- **Seguro por padrão:** roda como root (exigência do túnel), por isso escuta só em `127.0.0.1` e recusa pedidos
-  vindos de outros sites.
-- **Contornos para dois bugs do pymobiledevice3** achados testando com um iPhone real (o monitor USB morria ao
-  tirar o cabo, e a reconexão travava no túnel antigo). Detalhes em [docs/pymobiledevice3.md](docs/pymobiledevice3.md).
-- **Testes:** 93 no backend (com um iPhone falso), 18 no frontend e 6 no app do Mac.
+- **Mac app** (Electron): opens with one click from Launchpad, asks for your Mac password and shows the map in
+  its own window.
+- **Web interface** (TypeScript + Vite + Leaflet): OpenStreetMap map, address search, favorites, a "back to real
+  location" button and dark mode.
+- **Status bar**, always visible: green only once the iPhone has confirmed the location, yellow while connecting,
+  red when you need to act.
+- **Python backend** (FastAPI): creates the tunnel to the iPhone (iOS 17+), mounts the developer disk image and
+  sends the location, all through `pymobiledevice3`.
+- **Automatic reconnection:** if the cable comes out and goes back in, Fake Loc rebuilds the connection and
+  reapplies the last location.
+- **iPhone picker:** with more than one iPhone on the cable, you can choose one and switch at any time.
+- **USB cable only:** it never acts on devices connected over Wi-Fi, so it can't touch the wrong iPhone.
+- **Secure by default:** it runs as root (the tunnel requires it), so it listens only on `127.0.0.1` and rejects
+  requests coming from other websites.
+- **Workarounds for two pymobiledevice3 bugs** found while testing with a real iPhone (the USB monitor died when
+  the cable was pulled, and reconnecting got stuck on the old tunnel). Details in
+  [docs/pymobiledevice3.md](docs/pymobiledevice3.md).
+- **Tests:** 96 for the backend (with a fake iPhone), 18 for the frontend and 8 for the Mac app.
 
-## Requisitos
+## Requirements
 
-- macOS (é onde foi testado; não há nada que impeça Linux, mas não foi testado).
+- macOS (where it was tested; nothing prevents Linux, but it hasn't been tested there).
 - Python 3.14.
-- iPhone com **iOS 17 ou mais novo**, com o **Modo de Desenvolvedor** ativado
-  (Ajustes > Privacidade e Segurança > Modo de Desenvolvedor).
-- **Cabo USB.** O Fake Loc não usa Wi-Fi em nenhum momento.
-- Para compilar o frontend a partir do código: Node.js 20+.
+- iPhone on **iOS 17 or newer**, with **Developer Mode** turned on
+  (Settings > Privacy & Security > Developer Mode).
+- **USB cable.** Fake Loc never uses Wi-Fi.
+- To build the frontend from source: Node.js 20+.
 
-## Instalação
+## Installation
 
 ```bash
 git clone https://github.com/samuel-mendes-monteiro/fake-loc.git
@@ -64,105 +68,107 @@ python3.14 -m venv .venv
 (cd web && npm install && npm run build)
 ```
 
-## App do Mac (passo a passo)
+## Mac app (step by step)
 
-O app é para uso pessoal e é gerado a partir do repositório, então precisa da [instalação](#instalação) acima
-feita antes.
+The app is for personal use and is built from the repository, so it needs the [installation](#installation)
+above done first.
 
-1. Instale o Fake Loc e compile a interface (seção [Instalação](#instalação)).
-2. Instale as dependências do app (precisa do Node.js 20+):
+1. Install Fake Loc and build the interface (see [Installation](#installation)).
+2. Install the app's dependencies (needs Node.js 20+):
    ```bash
    cd desktop
    npm install
    ```
-3. Gere o app. Ele é copiado para `~/Applications/Fake Loc.app`, e uma cópia do Fake Loc é instalada em
+3. Build the app. It is copied to `~/Applications/Fake Loc.app`, and a copy of Fake Loc is installed in
    `~/Library/Application Support/fakeloc/runtime`:
    ```bash
    npm run app
    ```
-4. Conecte o iPhone pelo cabo e desbloqueie.
-5. Abra o **Fake Loc** pelo Launchpad ou pelo Spotlight (⌘ espaço, "Fake Loc").
-6. Digite a senha do Mac na janela do sistema. É ela que permite criar o túnel com o iPhone.
-7. O mapa abre na janela do app. Use como na página web: clique no mapa e em **"Ir para cá"**.
-8. Para sair, feche a janela (ou ⌘Q). Se a localização simulada estiver ativa, o app pergunta se você quer voltar
-   à localização real antes.
+4. Connect the iPhone with the cable and unlock it.
+5. Open **Fake Loc** from Launchpad or Spotlight (⌘ Space, "Fake Loc").
+6. Type your Mac password in the system window. It is what allows creating the tunnel to the iPhone.
+7. The map opens in the app window. Use it like the web page: click the map, then **"Ir para cá"** (go here).
+8. To quit, close the window (or ⌘Q). If the simulated location is still active, the app asks whether you want
+   to go back to your real location first.
 
-Como funciona:
+How it works:
 
-- **Porta:** o app escolhe uma porta livre sozinho, então não importa se a 8000 estiver ocupada.
-- **Cópia própria:** o macOS bloqueia o processo root de abrir pastas protegidas como `~/Documents`, mesmo com o
-  app liberado em Ajustes > Privacidade. Por isso o app não roda o Python do repositório, e sim uma cópia
-  instalada numa pasta que não é protegida.
-- **Encerramento:** o servidor Python roda como root e termina sozinho quando o app fecha, mesmo se o app travar.
-- **Log:** fica em `~/Library/Logs/fakeloc.log`. É o primeiro lugar para olhar se algo der errado.
-- **Atualizar:** depois de um `git pull`, rode `(cd web && npm run build)` e `(cd desktop && npm run app)`.
+- **Port:** the app picks a free port by itself, so it doesn't matter if 8000 is taken.
+- **Its own copy:** macOS blocks the root process from opening protected folders like `~/Documents`, even with
+  the app allowed in Settings > Privacy. That's why the app doesn't run the repository's Python, but a copy
+  installed in a folder that isn't protected.
+- **Shutdown:** the Python server runs as root and stops by itself when the app closes, even if the app crashes.
+- **Log:** at `~/Library/Logs/fakeloc.log`. It's the first place to look if something goes wrong.
+- **Updating:** after a `git pull`, run `(cd web && npm run build)` and `(cd desktop && npm run app)`.
 
-## Uso pelo Terminal
+## Using it from the Terminal
 
 ```bash
 sudo .venv/bin/fakeloc
 ```
 
-O navegador abre sozinho. Clique no mapa e depois em **"Ir para cá"**; a barra fica verde quando o iPhone
-confirmar. Busque endereços, salve favoritos e use **"Voltar à localização real"** para desfazer.
+The browser opens by itself. Click the map, then **"Ir para cá"** (go here); the bar turns green once the iPhone
+confirms. Search for addresses, save favorites, and use **"Voltar à localização real"** (back to real location)
+to undo.
 
-| Opção | O que faz |
+| Option | What it does |
 |---|---|
-| `--port 8765` | usa outra porta (a padrão é 8000) |
-| `--udid <UDID>` | usa só este iPhone, se houver mais de um no cabo |
-| `--no-browser` | não abre o navegador |
+| `--port 8765` | uses another port (default is 8000) |
+| `--udid <UDID>` | uses only this iPhone, if there is more than one on the cable |
+| `--no-browser` | doesn't open the browser |
 
-Favoritos e configuração ficam em `~/.fakeloc/config.json` (na sua home, mesmo rodando com `sudo`).
+Favorites and settings live in `~/.fakeloc/config.json` (in your home folder, even when running with `sudo`).
 
-## Avisos
+## Warnings
 
-- **Roda como root**, porque criar o túnel com o iPhone exige. Por isso o servidor escuta **só em
-  `127.0.0.1`** e recusa comandos que não venham da própria página do Fake Loc (proteção contra outros sites
-  abertos no navegador).
-- **A localização simulada continua ativa depois de fechar o Fake Loc.** Ela só volta ao normal com
-  "Voltar à localização real" ou reiniciando o iPhone.
-- A imagem de desenvolvedor é montada de novo a cada vez que o iPhone reinicia; o Fake Loc faz isso sozinho.
+- **It runs as root**, because creating the tunnel to the iPhone requires it. That's why the server listens
+  **only on `127.0.0.1`** and rejects commands that don't come from Fake Loc's own page (protection against other
+  websites open in your browser).
+- **The simulated location stays active after you close Fake Loc.** It only goes back to normal with "Voltar à
+  localização real" (back to real location) or by restarting the iPhone.
+- The developer disk image is mounted again every time the iPhone restarts; Fake Loc does this by itself.
 
-## Mensagens de erro
+## Error messages
 
-| Na tela | O que fazer |
-|---|---|
-| Conecte o iPhone pelo cabo. | Conecte o cabo USB. |
-| Desbloqueie o iPhone e toque em Confiar. | Desbloqueie e confirme "Confiar neste computador". |
-| Desbloqueie o iPhone para continuar. | Desbloqueie o iPhone. |
-| Ative o Modo de Desenvolvedor: Ajustes > Privacidade e Segurança > Modo de Desenvolvedor. | Use o botão "Mostrar opção no iPhone" e ative a opção (o iPhone reinicia). |
-| Esta versão do iOS ainda não é suportada. | O Fake Loc precisa de iOS 17 ou mais novo. |
-| A conexão com o iPhone caiu. Reconectando… | Espere; o Fake Loc reconecta sozinho. |
-| Rode com sudo: sudo fakeloc | Rode o comando com `sudo`. |
+The interface is in Portuguese. This table lists what each message means.
 
-## Desenvolvimento
+| On screen | Meaning | What to do |
+|---|---|---|
+| Conecte o iPhone pelo cabo. | Connect the iPhone with the cable. | Plug in the USB cable. |
+| Desbloqueie o iPhone e toque em Confiar. | Unlock the iPhone and tap Trust. | Unlock it and confirm "Trust This Computer". |
+| Desbloqueie o iPhone para continuar. | Unlock the iPhone to continue. | Unlock the iPhone. |
+| Ative o Modo de Desenvolvedor: Ajustes > Privacidade e Segurança > Modo de Desenvolvedor. | Turn on Developer Mode. | Use the "Mostrar opção no iPhone" (show option on iPhone) button and turn it on (the iPhone restarts). |
+| Esta versão do iOS ainda não é suportada. | This iOS version isn't supported yet. | Fake Loc needs iOS 17 or newer. |
+| A conexão com o iPhone caiu. Reconectando… | The connection to the iPhone dropped. Reconnecting… | Wait; Fake Loc reconnects by itself. |
+| Rode com sudo: sudo fakeloc | Run with sudo. | Run the command with `sudo`. |
+
+## Development
 
 ```bash
-.venv/bin/pytest            # backend (usa um iPhone falso)
+.venv/bin/pytest            # backend (uses a fake iPhone)
 (cd web && npm test)        # frontend
-FAKELOC_DEV=1 sudo -E .venv/bin/fakeloc --no-browser   # backend aceitando o Vite
-(cd web && npm run dev)     # frontend com recarga automática em localhost:5173
-(cd desktop && npm test)    # funções do app do Mac
-(cd desktop && npm start)   # app do Mac sem empacotar
-.venv/bin/python scripts/demo_server.py   # servidor com iPhone falso em localhost:8766 (sem sudo)
-(cd desktop && npx electron scripts/screenshot.js)   # gera as imagens do README (com o demo rodando)
-(cd desktop && npx electron scripts/make-icon.js)    # gera desktop/icon/icon.icns a partir do icon.svg
+FAKELOC_DEV=1 sudo -E .venv/bin/fakeloc --no-browser   # backend that accepts the Vite dev server
+(cd web && npm run dev)     # frontend with hot reload on localhost:5173
+(cd desktop && npm test)    # Mac app helpers
+(cd desktop && npm start)   # Mac app without packaging
+.venv/bin/python scripts/demo_server.py   # server with a fake iPhone on localhost:8766 (no sudo)
+(cd desktop && npx electron scripts/screenshot.js)   # makes the README screenshots (with the demo running)
+(cd desktop && npx electron scripts/make-icon.js)    # builds desktop/icon/icon.icns from icon.svg
 ```
 
-O design está em [docs/superpowers/specs](docs/superpowers/specs/2026-12-12-fakeloc-design.md), o plano em
-[docs/superpowers/plans](docs/superpowers/plans/2026-12-12-fakeloc.md) e as medições com o iPhone real em
-[docs/spike.md](docs/spike.md).
+The design is in [docs/superpowers/specs](docs/superpowers/specs/2026-12-12-fakeloc-design.md), the plan in
+[docs/superpowers/plans](docs/superpowers/plans/2026-12-12-fakeloc.md) and the measurements with a real iPhone in
+[docs/spike.md](docs/spike.md) (these documents are in Portuguese).
 
-## Créditos
+## Credits
 
-O Fake Loc é construído sobre o [pymobiledevice3](https://github.com/doronz88/pymobiledevice3), de doronz88 e
-contribuidores (GPL-3.0): túnel, montagem da imagem e simulação de localização vêm dele. O que é usado, o que
-foi adaptado e os contornos para comportamentos da biblioteca estão em
-[docs/pymobiledevice3.md](docs/pymobiledevice3.md).
+Fake Loc is built on [pymobiledevice3](https://github.com/doronz88/pymobiledevice3), by doronz88 and
+contributors (GPL-3.0): the tunnel, disk image mounting and location simulation come from it. What is used, what
+was adapted, and the workarounds for library behavior are in [docs/pymobiledevice3.md](docs/pymobiledevice3.md).
 
-Mapa: [Leaflet](https://leafletjs.com) com tiles e busca do [OpenStreetMap](https://www.openstreetmap.org)
+Map: [Leaflet](https://leafletjs.com) with tiles and search from [OpenStreetMap](https://www.openstreetmap.org)
 (Nominatim).
 
-## Licença
+## License
 
-GPL-3.0. Veja [LICENSE](LICENSE).
+GPL-3.0. See [LICENSE](LICENSE).
