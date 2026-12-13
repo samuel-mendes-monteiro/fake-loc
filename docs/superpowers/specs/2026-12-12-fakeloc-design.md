@@ -1,4 +1,4 @@
-# locsim — interface web para simular a localização do iPhone
+# Fake Loc — interface web para simular a localização do iPhone
 
 **Data:** 2026-12-12
 **Autor:** Samuel (samuel-mendes-monteiro)
@@ -10,7 +10,7 @@
 
 Hoje, para mudar a localização do iPhone pelo Mac com o `pymobiledevice3`, é preciso abrir três terminais, rodar comandos longos na ordem certa, copiar coordenadas do Google Maps e lidar com erros confusos (`TimeoutError`, a pergunta "Choose device", desconexões).
 
-O **locsim** é um único programa que cuida disso sozinho e mostra um **mapa no navegador**: você clica num lugar e o iPhone passa a estar lá.
+O **Fake Loc** é um único programa que cuida disso sozinho e mostra um **mapa no navegador**: você clica num lugar e o iPhone passa a estar lá.
 
 O projeto tem dois objetivos ao mesmo tempo:
 1. **Uso pessoal:** mudar a localização em segundos e sem erro.
@@ -18,7 +18,7 @@ O projeto tem dois objetivos ao mesmo tempo:
 
 ## 2. Objetivos
 
-- Iniciar com **um comando** (`sudo locsim`), que já abre `http://localhost:8000`.
+- Iniciar com **um comando** (`sudo fakeloc`), que já abre `http://localhost:8000`.
 - Cuidar automaticamente de: túnel (iOS 17+), montagem da imagem de desenvolvedor e escolha do aparelho.
 - **Mapa interativo:** clicar no mapa ou buscar um endereço define a localização.
 - **Favoritos** salvos (ex.: "Casa", "UnB"), aplicáveis com um clique.
@@ -38,7 +38,7 @@ O projeto tem dois objetivos ao mesmo tempo:
 
 ## 4. O que faria o projeto fracassar, mesmo funcionando
 
-- **Mexer no iPhone errado.** Na rede do usuário existe outro iPhone, que já confiou no Mac e aparece pelo Wi-Fi. O locsim **nunca** pode agir num aparelho que não esteja conectado por USB, e precisa mostrar com clareza qual aparelho está usando (nome e modelo).
+- **Mexer no iPhone errado.** Na rede do usuário existe outro iPhone, que já confiou no Mac e aparece pelo Wi-Fi. O Fake Loc **nunca** pode agir num aparelho que não esteja conectado por USB, e precisa mostrar com clareza qual aparelho está usando (nome e modelo).
 - **Expor o servidor na rede.** O processo roda como root e controla o iPhone. O servidor deve escutar **apenas em `127.0.0.1`**, nunca em `0.0.0.0`.
 - **Ser mais lento ou instável que os comandos manuais.** Se clicar no mapa demorar mais do que rodar o comando, o projeto perde o sentido.
 - **Esconder falhas.** Se a localização não foi aplicada, a interface não pode mostrar "ativa".
@@ -47,7 +47,7 @@ O projeto tem dois objetivos ao mesmo tempo:
 
 - **Linguagem do backend:** Python (o mesmo do `pymobiledevice3`; Python 3.14 já instalado no Mac do usuário).
 - **Dependência principal:** `pymobiledevice3` usado **como biblioteca** (importado), **sem fork**. Versão de referência: **11.75.0**. A API interna é **assíncrona** (asyncio), como mostram os tracebacks.
-- **Licença:** o `pymobiledevice3` é GPL-3.0, então o locsim também será **GPL-3.0**.
+- **Licença:** o `pymobiledevice3` é GPL-3.0, então o Fake Loc também será **GPL-3.0**.
 - **Privilégios:** criar o túnel (interface `utun`) exige root, por isso o programa roda com `sudo`.
 - **Aparelho de teste:** iPhone 14 Pro (`iPhone15,2`) no iOS 27.2.1, com Modo de Desenvolvedor já ativado. UDID passado por `--udid` (não versionado).
 
@@ -86,7 +86,7 @@ O projeto tem dois objetivos ao mesmo tempo:
 ### 7.1 Backend
 
 - **FastAPI + uvicorn**, num único processo. O uvicorn já vem como dependência do `pymobiledevice3`.
-- **Um túnel por aparelho, criado e mantido pelo próprio locsim.** Não usa o `tunneld` como processo separado, porque o `tunneld` também monitora o Wi-Fi (`monitor_mobdev2_task`), e é daí que vêm o `TimeoutError` e o outro iPhone na lista.
+- **Um túnel por aparelho, criado e mantido pelo próprio fakeloc.** Não usa o `tunneld` como processo separado, porque o `tunneld` também monitora o Wi-Fi (`monitor_mobdev2_task`), e é daí que vêm o `TimeoutError` e o outro iPhone na lista.
 - **Conexões persistentes:** túnel, RSD e canal DVT ficam abertos e são **reutilizados** a cada mudança de localização. É isso que elimina a "demora" de hoje, em que cada comando reconecta tudo do zero.
 
 ### 7.2 DeviceManager: máquina de estados
@@ -127,11 +127,11 @@ SEM_APARELHO → CONECTANDO_TUNEL → MONTANDO_IMAGEM → PRONTO ⇄ LOCALIZACAO
 
 ### 7.5 Dados
 
-- Favoritos e configuração (UDID fixo, porta) em `~/.locsim/config.json`. Atenção: rodando com `sudo`, usar a home do usuário real (`SUDO_USER`), não a do root.
+- Favoritos e configuração (UDID fixo, porta) em `~/.fakeloc/config.json`. Atenção: rodando com `sudo`, usar a home do usuário real (`SUDO_USER`), não a do root.
 
 ### 7.6 Busca de endereços
 
-- **Nominatim (OpenStreetMap)**, chamado pelo backend. Respeitar a política de uso: no máximo 1 requisição por segundo, `User-Agent` identificando o locsim, e debounce na digitação.
+- **Nominatim (OpenStreetMap)**, chamado pelo backend. Respeitar a política de uso: no máximo 1 requisição por segundo, `User-Agent` identificando o Fake Loc, e debounce na digitação.
 
 ## 8. Comportamentos observados que o design leva em conta
 
@@ -143,7 +143,7 @@ Testado manualmente em 2026-12-12 com a versão 11.75.0:
 4. **A localização simulada continuou ativa depois de tirar o cabo** e só volta ao normal quando o iPhone reinicia ou com `clear`.
 5. A imagem de desenvolvedor precisa ser montada de novo a cada boot do iPhone.
 
-Consequência do item 4: depois de aplicar, a localização vale mesmo se o locsim fechar. A interface deve deixar isso claro ("A localização continua ativa até você voltar à real ou reiniciar o iPhone"), e o locsim, ao iniciar, não deve supor que o iPhone está na localização real.
+Consequência do item 4: depois de aplicar, a localização vale mesmo se o Fake Loc fechar. A interface deve deixar isso claro ("A localização continua ativa até você voltar à real ou reiniciar o iPhone"), e o Fake Loc, ao iniciar, não deve supor que o iPhone está na localização real.
 
 ## 9. Erros conhecidos e mensagens
 
@@ -152,7 +152,7 @@ Consequência do item 4: depois de aplicar, a localização vale mesmo se o locs
 | Modo de Desenvolvedor desligado | "Ative o Modo de Desenvolvedor: Ajustes > Privacidade e Segurança > Modo de Desenvolvedor." Oferecer um botão que chama `reveal-developer-mode`. |
 | Aparelho não confia no Mac | "Desbloqueie o iPhone e toque em Confiar." |
 | iPhone bloqueado durante a montagem | "Desbloqueie o iPhone para continuar." |
-| Sem root | O programa nem inicia: "Rode com sudo: sudo locsim". |
+| Sem root | O programa nem inicia: "Rode com sudo: sudo fakeloc". |
 | Nenhum aparelho USB | "Conecte o iPhone pelo cabo." |
 | iOS < 17 | "Esta versão do iOS ainda não é suportada." |
 
@@ -161,7 +161,7 @@ Consequência do item 4: depois de aplicar, a localização vale mesmo se o locs
 - **Confirmar a API exata do `pymobiledevice3` 11.75.0** lendo o código instalado. Pontos de partida prováveis: `pymobiledevice3/remote/tunnel_service.py` (`CoreDeviceTunnelProxy`, `start_tunnel`), `pymobiledevice3/remote/remote_service_discovery.py`, `pymobiledevice3/services/mobile_image_mounter.py` (auto-mount), `pymobiledevice3/services/dvt/` (`DvtSecureSocketProxyService`, `LocationSimulation`) e `pymobiledevice3/cli/` (para ver como os comandos usados hoje montam tudo isso).
 - Como detectar a conexão e desconexão do cabo (eventos do usbmux ou polling).
 - Estrutura de pastas, ferramentas de teste e lint. Sugestão: `pytest` + `pytest-asyncio`, com o DeviceManager testável usando um "aparelho falso".
-- Nome definitivo do projeto (`locsim` é provisório).
+- Nome definitivo do projeto (`fakeloc` é provisório).
 - Registrar num `UPSTREAM.md` todo bug encontrado que seja do `pymobiledevice3`, para virar issue ou PR depois.
 
 ## 11. Ordem sugerida de entrega

@@ -4,15 +4,15 @@ import time
 import pytest
 from pymobiledevice3.exceptions import ConnectionTerminatedError, DeveloperModeIsNotEnabledError
 
+from fakeloc.manager import DeviceManager
+from fakeloc.models import DeviceInfo, FakeLocError, Location, State
 from fakes import FakeBackend
-from locsim.manager import DeviceManager
-from locsim.models import DeviceInfo, Location, LocsimError, State
 
 IPHONE = DeviceInfo("00008120-AAAA", "iPhone de Teste", "iPhone 14 Pro", "27.2.1")
 OTHER = DeviceInfo("00008120-BBBB", "Outro iPhone", "iPhone 15", "27.0")
 A = Location(-15.7939, -47.8828)
 B = Location(-15.7631, -47.8706)
-NOT_TRUSTED = LocsimError("NOT_TRUSTED", "Desbloqueie o iPhone e toque em Confiar.")
+NOT_TRUSTED = FakeLocError("NOT_TRUSTED", "Desbloqueie o iPhone e toque em Confiar.")
 
 
 async def wait_until(cond, timeout: float = 1.0) -> None:
@@ -127,7 +127,7 @@ async def test_hung_set_times_out(make):
     await wait_state(mgr, State.PRONTO)
     backend.sessions[0].delay = 10
     started = time.monotonic()
-    with pytest.raises(LocsimError) as info:
+    with pytest.raises(FakeLocError) as info:
         await mgr.set_location(A)
     assert info.value.code == "DISCONNECTED"
     assert time.monotonic() - started < 1
@@ -147,7 +147,7 @@ async def test_two_devices_ask_to_choose(make):
 async def test_choose_unknown_device_raises(make):
     mgr = await make(FakeBackend([IPHONE, OTHER]))
     await wait_state(mgr, State.ESCOLHENDO_APARELHO)
-    with pytest.raises(LocsimError) as info:
+    with pytest.raises(FakeLocError) as info:
         await mgr.choose_device("nao-existe")
     assert info.value.code == "UNKNOWN_DEVICE"
 
@@ -183,7 +183,7 @@ async def test_set_location_marks_active(make):
 async def test_set_before_ready_raises_not_ready(make):
     backend = FakeBackend([])
     mgr = await make(backend)
-    with pytest.raises(LocsimError) as info:
+    with pytest.raises(FakeLocError) as info:
         await mgr.set_location(A)
     assert info.value.code == "NOT_READY"
     assert info.value.message == "Aguarde: conectando ao iPhone."
@@ -198,7 +198,7 @@ async def test_failed_set_is_not_active_and_reapplies_last_confirmed(make):
         await wait_state(mgr, State.PRONTO)
         await mgr.set_location(A)
         backend.sessions[0].fail_next = ConnectionTerminatedError()
-        with pytest.raises(LocsimError) as info:
+        with pytest.raises(FakeLocError) as info:
             await mgr.set_location(B)
         assert info.value.code == "DISCONNECTED"
         await wait_until(lambda: len(backend.sessions) == 2)

@@ -1,15 +1,15 @@
-# locsim.app — app Electron para o Mac do autor
+# Fake Loc.app — app Electron para o Mac do autor
 
 **Data:** 2026-12-13
 **Status:** aprovado ("Só pro meu Mac, pode seguir").
 
 ## Intenção
 
-Abrir o locsim com um clique (Launchpad/Dock), sem Terminal e sem navegador. Uso pessoal, só neste Mac.
+Abrir o Fake Loc com um clique (Launchpad/Dock), sem Terminal e sem navegador. Uso pessoal, só neste Mac.
 
 ## Objetivos
 
-- Clicar em "locsim" → janela do macOS pede a senha de administrador → o mapa abre numa janela própria.
+- Clicar em "fakeloc" → janela do macOS pede a senha de administrador → o mapa abre numa janela própria.
 - Fechar a janela com localização simulada ativa → perguntar se volta à localização real antes de sair.
 - Ao sair, o processo Python (root) também termina, mesmo se o app travar ou for fechado à força.
 - Porta livre escolhida sozinha (a 8000 é usada pelo InvestTrack).
@@ -32,17 +32,17 @@ Escolhida: A, porque o app é só para este Mac.
 
 ## Decisões
 
-- Código em `desktop/` (JavaScript puro, sem etapa de compilação); `npm run app` gera `locsim.app` com
+- Código em `desktop/` (JavaScript puro, sem etapa de compilação); `npm run app` gera `fakeloc.app` com
   `@electron/packager` e copia para `~/Applications`.
 - **Mudança após o teste real:** o app não roda o `.venv` do repositório. O macOS (TCC) bloqueia o processo root
   iniciado pela janela de senha de ler `~/Documents`, mesmo com o app liberado nos Ajustes. Por isso o
-  `npm run app` gera o wheel e o instala em `~/Library/Application Support/locsim/runtime`.
+  `npm run app` gera o wheel e o instala em `~/Library/Application Support/fakeloc/runtime`.
 - O backend ganha `--parent-pid PID`: termina sozinho quando o processo do app some. O app não consegue matar um
   processo root, e assim um app fechado à força também não deixa o Python rodando. No teste real, o encerramento
   por sinal não terminava (nem com SIGTERM), então o servidor pede para o uvicorn parar e força a saída em 10 s.
 - Como `osascript` não define `SUDO_USER`, o app passa `SUDO_USER=<usuário>` para a config continuar na home do
-  usuário (`~/.locsim`).
-- Log do backend em `~/Library/Logs/locsim.log`.
+  usuário (`~/.fakeloc`).
+- Log do backend em `~/Library/Logs/fakeloc.log`.
 - Voltar à localização real ao sair: `fetch` feito de dentro da própria página, para passar na checagem de origem.
 - Imagem do README gerada com um iPhone falso (`scripts/demo_server.py`), sem nome de aparelho, favoritos ou
   localização reais.

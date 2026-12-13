@@ -6,7 +6,7 @@ __pycache__/
 dist/
 build/
 *.egg-info/
-src/locsim/static/*
-!src/locsim/static/.gitkeep
+src/fakeloc/static/*
+!src/fakeloc/static/.gitkeep
 web/node_modules/
 .DS_Store

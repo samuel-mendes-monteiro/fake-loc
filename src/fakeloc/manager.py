@@ -7,9 +7,9 @@ from collections.abc import Awaitable, Callable, Sequence
 from contextlib import suppress
 from dataclasses import replace
 
-from locsim.backend import DeviceBackend, DeviceSession, Stage
-from locsim.errors import NO_DEVICE, NOT_READY, translate, unsupported_ios
-from locsim.models import DeviceInfo, Location, LocsimError, State, Status
+from fakeloc.backend import DeviceBackend, DeviceSession, Stage
+from fakeloc.errors import NO_DEVICE, NOT_READY, translate, unsupported_ios
+from fakeloc.models import DeviceInfo, FakeLocError, Location, State, Status
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +64,7 @@ class DeviceManager:
 
     async def start(self) -> None:
         await self._backend.start()
-        self._task = asyncio.create_task(self._supervise(), name="locsim-supervisor")
+        self._task = asyncio.create_task(self._supervise(), name="fakeloc-supervisor")
 
     async def stop(self) -> None:
         if self._task is not None:
@@ -96,7 +96,7 @@ class DeviceManager:
 
     async def choose_device(self, udid: str) -> None:
         if udid not in {d.udid for d in self._status.candidates}:
-            raise LocsimError("UNKNOWN_DEVICE", "Esse iPhone não está mais conectado.")
+            raise FakeLocError("UNKNOWN_DEVICE", "Esse iPhone não está mais conectado.")
         current = self._status.device.udid if self._status.device is not None else None
         if current is not None and current != udid:
             # a localização escolhida era para o outro iPhone: não reaplicar neste

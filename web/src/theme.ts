@@ -1,5 +1,5 @@
 export type Theme = "light" | "dark";
-export const THEME_KEY = "locsim-theme";
+export const THEME_KEY = "fakeloc-theme";
 
 /** Escolha salva vence; sem escolha (ou valor inválido), segue o tema do sistema. */
 export function initialTheme(stored: string | null, prefersDark: boolean): Theme {

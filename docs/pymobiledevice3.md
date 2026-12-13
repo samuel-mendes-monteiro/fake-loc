@@ -1,6 +1,6 @@
-# pymobiledevice3 no locsim
+# pymobiledevice3 no Fake Loc
 
-O locsim é construído sobre o [pymobiledevice3](https://github.com/doronz88/pymobiledevice3),
+O Fake Loc é construído sobre o [pymobiledevice3](https://github.com/doronz88/pymobiledevice3),
 de doronz88 e contribuidores, licenciado sob a GPL-3.0. Versão de referência: **11.75.0**.
 
 ## Usado como biblioteca

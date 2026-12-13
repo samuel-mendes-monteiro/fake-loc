@@ -1,8 +1,8 @@
 import httpx
 import pytest
 
-from locsim.geocode import USER_AGENT, Geocoder, Place
-from locsim.models import LocsimError
+from fakeloc.geocode import USER_AGENT, Geocoder, Place
+from fakeloc.models import FakeLocError
 
 
 def client_with(handler) -> httpx.AsyncClient:
@@ -49,7 +49,7 @@ async def test_sends_user_agent_and_params():
 
 
 async def test_user_agent_has_no_email():
-    assert USER_AGENT.startswith("locsim/") and "@" not in USER_AGENT
+    assert USER_AGENT.startswith("fakeloc/") and "@" not in USER_AGENT
 
 
 async def test_rate_limit_one_per_second():
@@ -73,9 +73,9 @@ async def test_empty_query_skips_network():
     assert calls == []
 
 
-async def test_http_error_becomes_locsim_error():
+async def test_http_error_becomes_fakeloc_error():
     async with client_with(lambda r: httpx.Response(503)) as client:
-        with pytest.raises(LocsimError) as info:
+        with pytest.raises(FakeLocError) as info:
             await Geocoder(client).search("unb")
     assert info.value.code == "SEARCH_FAILED"
     assert info.value.message == "A busca de endereços falhou. Tente de novo em instantes."

@@ -77,7 +77,7 @@ async function main(): Promise<void> {
 
   api.connectStatus(render, () => {
     $("status").className = "status red";
-    $("status-text").textContent = "O locsim não está respondendo. Ele ainda está rodando no terminal?";
+    $("status-text").textContent = "O Fake Loc não está respondendo. Ele ainda está rodando no terminal?";
   });
 }
 

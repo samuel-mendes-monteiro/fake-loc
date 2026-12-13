@@ -37,7 +37,7 @@ class Favorite:
     lon: float
 
 
-class LocsimError(Exception):
+class FakeLocError(Exception):
     """Erro já traduzido para o usuário: código estável, mensagem em português e ação opcional."""
 
     def __init__(self, code: str, message: str, action: str | None = None) -> None:
@@ -50,7 +50,7 @@ class LocsimError(Exception):
         return {"code": self.code, "message": self.message, "action": self.action}
 
     def __eq__(self, other: object) -> bool:
-        return isinstance(other, LocsimError) and (self.code, self.message, self.action) == (
+        return isinstance(other, FakeLocError) and (self.code, self.message, self.action) == (
             other.code,
             other.message,
             other.action,
@@ -65,7 +65,7 @@ class Status:
     state: State
     device: DeviceInfo | None = None
     location: Location | None = None
-    error: LocsimError | None = None
+    error: FakeLocError | None = None
     candidates: list[DeviceInfo] = field(default_factory=list)
     last_applied: Location | None = None
 

@@ -15,7 +15,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError("OFFLINE", "O locsim não está respondendo. Ele ainda está rodando no terminal?", null);
+    throw new ApiError("OFFLINE", "O fakeloc não está respondendo. Ele ainda está rodando no terminal?", null);
   }
   if (resp.status === 204) return undefined as T;
   const data = await resp.json().catch(() => null);

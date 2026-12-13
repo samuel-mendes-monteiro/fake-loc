@@ -1,5 +1,5 @@
-// App do Mac do locsim: pede a senha de administrador, sobe o servidor Python do repositório
-// como root e mostra a interface numa janela própria. Ver docs/superpowers/specs/2026-12-13-locsim-app-design.md.
+// App do Mac do Fake Loc: pede a senha de administrador, sobe o servidor Python do repositório
+// como root e mostra a interface numa janela própria. Ver docs/superpowers/specs/2026-12-13-fakeloc-app-design.md.
 const { app, BrowserWindow, dialog, shell } = require("electron");
 const { execFile } = require("node:child_process");
 const fs = require("node:fs");
@@ -7,12 +7,12 @@ const os = require("node:os");
 const path = require("node:path");
 const { appleScriptString, backendCommand, backendError, freePort, waitForServer } = require("./lib");
 
-const LOG_PATH = path.join(os.homedir(), "Library", "Logs", "locsim.log");
-// Cópia própria do locsim, instalada pelo `npm run app` fora das pastas protegidas do macOS (ver build-app.js).
-const RUNTIME = path.join(os.homedir(), "Library", "Application Support", "locsim", "runtime");
-const LOCSIM = path.join(RUNTIME, "bin", "locsim");
-const REBUILD_DETAIL = "Gere o app de novo: (cd desktop && npm run app), no repositório do locsim.";
-const PROMPT = "O locsim precisa da sua senha para se conectar ao iPhone pelo cabo.";
+const LOG_PATH = path.join(os.homedir(), "Library", "Logs", "fakeloc.log");
+// Cópia própria do Fake Loc, instalada pelo `npm run app` fora das pastas protegidas do macOS (ver build-app.js).
+const RUNTIME = path.join(os.homedir(), "Library", "Application Support", "fakeloc", "runtime");
+const FAKELOC = path.join(RUNTIME, "bin", "fakeloc");
+const REBUILD_DETAIL = "Gere o app de novo: (cd desktop && npm run app), no repositório do Fake Loc.";
+const PROMPT = "O Fake Loc precisa da sua senha para se conectar ao iPhone pelo cabo.";
 
 function readLog() {
   try {
@@ -23,7 +23,7 @@ function readLog() {
 }
 
 function startBackend(port) {
-  const cmd = backendCommand({ locsim: LOCSIM, port, parentPid: process.pid, user: os.userInfo().username, logPath: LOG_PATH });
+  const cmd = backendCommand({ fakeloc: FAKELOC, port, parentPid: process.pid, user: os.userInfo().username, logPath: LOG_PATH });
   const script = `do shell script ${appleScriptString(cmd)} with prompt ${appleScriptString(PROMPT)} with administrator privileges`;
   return new Promise((resolve, reject) => {
     execFile("/usr/bin/osascript", ["-e", script], (err, _stdout, stderr) => {
@@ -79,7 +79,7 @@ async function main() {
     height: 820,
     minWidth: 760,
     minHeight: 500,
-    title: "locsim",
+    title: "Fake Loc",
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -102,9 +102,9 @@ async function main() {
     }
   });
 
-  if (!fs.existsSync(LOCSIM)) {
+  if (!fs.existsSync(FAKELOC)) {
     quitting = true;
-    return fail("Não achei a cópia do locsim usada pelo app.", `Falta ${LOCSIM}.\n\n${REBUILD_DETAIL}`);
+    return fail("Não achei a cópia do Fake Loc usada pelo app.", `Falta ${FAKELOC}.\n\n${REBUILD_DETAIL}`);
   }
 
   fs.rmSync(LOG_PATH, { force: true }); // log antigo não pode ser confundido com o desta subida
@@ -113,15 +113,15 @@ async function main() {
   } catch (err) {
     quitting = true;
     if (err.message === "CANCELADO") return app.quit();
-    return fail("Não foi possível iniciar o locsim.", err.message);
+    return fail("Não foi possível iniciar o Fake Loc.", err.message);
   }
   const up = await waitForServer(`${origin}/api/status`, { isDead: () => backendError(readLog()) !== null });
   if (!up) {
     quitting = true;
     if (backendError(readLog()) === "SEM_ACESSO") {
-      return fail("O macOS bloqueou o acesso a um arquivo do locsim.", `${logTail()}\n\n${REBUILD_DETAIL}`);
+      return fail("O macOS bloqueou o acesso a um arquivo do Fake Loc.", `${logTail()}\n\n${REBUILD_DETAIL}`);
     }
-    return fail("O servidor do locsim não respondeu.", `${logTail()}\n\nLog completo: ${LOG_PATH}`);
+    return fail("O servidor do Fake Loc não respondeu.", `${logTail()}\n\nLog completo: ${LOG_PATH}`);
   }
   await win.loadURL(`${origin}/`);
 }

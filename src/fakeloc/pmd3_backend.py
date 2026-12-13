@@ -21,9 +21,9 @@ from pymobiledevice3.services.mobile_image_mounter import auto_mount
 from pymobiledevice3.tunneld.server import TunneldCore
 from pymobiledevice3.usbmux import list_devices
 
-from locsim.backend import Stage
-from locsim.errors import translate
-from locsim.models import DeviceInfo, Location, LocsimError
+from fakeloc.backend import Stage
+from fakeloc.errors import translate
+from fakeloc.models import DeviceInfo, FakeLocError, Location
 
 logger = logging.getLogger(__name__)
 
@@ -118,7 +118,7 @@ class Pmd3Backend:
         tun = self._core.get_tunnel(udid)
         return tun.address if tun is not None else None
 
-    async def diagnose(self, udid: str) -> LocsimError | None:
+    async def diagnose(self, udid: str) -> FakeLocError | None:
         try:
             async with await create_using_usbmux(serial=udid, connection_type="USB", autopair=True):
                 return None

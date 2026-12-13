@@ -9,9 +9,9 @@ para ver a reconexão. Ctrl+C para sair (a localização continua no iPhone).
 import asyncio
 import logging
 
-from locsim.manager import DeviceManager
-from locsim.models import Location, State
-from locsim.pmd3_backend import Pmd3Backend
+from fakeloc.manager import DeviceManager
+from fakeloc.models import Location, State
+from fakeloc.pmd3_backend import Pmd3Backend
 
 BRASILIA = Location(-15.7939, -47.8828)
 

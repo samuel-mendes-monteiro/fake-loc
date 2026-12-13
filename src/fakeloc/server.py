@@ -1,4 +1,4 @@
-"""API HTTP + WebSocket do locsim. Só para 127.0.0.1, e só aceita comandos vindos da própria página."""
+"""API HTTP + WebSocket do Fake Loc. Só para 127.0.0.1, e só aceita comandos vindos da própria página."""
 
 import asyncio
 import os
@@ -16,18 +16,18 @@ from pydantic import BaseModel, Field, StringConstraints
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.websockets import WebSocketDisconnect
 
-from locsim.config import ConfigStore
-from locsim.geocode import Place
-from locsim.manager import DeviceManager
-from locsim.models import Location, LocsimError
+from fakeloc.config import ConfigStore
+from fakeloc.geocode import Place
+from fakeloc.manager import DeviceManager
+from fakeloc.models import FakeLocError, Location
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
-DEV_ORIGIN = "http://localhost:5173"  # servidor do Vite, só com LOCSIM_DEV=1
+DEV_ORIGIN = "http://localhost:5173"  # servidor do Vite, só com FAKELOC_DEV=1
 
 _HTTP_STATUS = {"NOT_READY": 409, "UNKNOWN_DEVICE": 404, "NOT_FOUND": 404, "SEARCH_FAILED": 502}
-NOT_FOUND = LocsimError("NOT_FOUND", "Favorito não encontrado.")
-FORBIDDEN = LocsimError("FORBIDDEN_ORIGIN", "Pedido recusado: ele não veio da página do locsim.")
+NOT_FOUND = FakeLocError("NOT_FOUND", "Favorito não encontrado.")
+FORBIDDEN = FakeLocError("FORBIDDEN_ORIGIN", "Pedido recusado: ele não veio da página do Fake Loc.")
 
 
 class Searcher(Protocol):
@@ -60,12 +60,12 @@ class RenameIn(BaseModel):
 
 def allowed_origins(port: int) -> set[str]:
     origins = {f"http://localhost:{port}", f"http://127.0.0.1:{port}"}
-    if os.environ.get("LOCSIM_DEV") == "1":
+    if os.environ.get("FAKELOC_DEV") == "1":
         origins.add(DEV_ORIGIN)
     return origins
 
 
-def _error(err: LocsimError, code: int | None = None) -> JSONResponse:
+def _error(err: FakeLocError, code: int | None = None) -> JSONResponse:
     return JSONResponse(err.to_json(), status_code=code or _HTTP_STATUS.get(err.code, 503))
 
 
@@ -82,7 +82,7 @@ def create_app(
         finally:
             await manager.stop()
 
-    app = FastAPI(title="locsim", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="fakeloc", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.middleware("http")
     async def check_origin(request: Request, call_next):
@@ -93,13 +93,13 @@ def create_app(
     # adicionado por último = roda primeiro: Host errado nem chega na checagem de origem
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
 
-    @app.exception_handler(LocsimError)
-    async def locsim_error(request: Request, exc: LocsimError) -> JSONResponse:
+    @app.exception_handler(FakeLocError)
+    async def fakeloc_error(request: Request, exc: FakeLocError) -> JSONResponse:
         return _error(exc)
 
     @app.exception_handler(RequestValidationError)
     async def invalid_input(request: Request, exc: RequestValidationError) -> JSONResponse:
-        return _error(LocsimError("INVALID_INPUT", "Dados inválidos."), 422)
+        return _error(FakeLocError("INVALID_INPUT", "Dados inválidos."), 422)
 
     @app.get("/api/status")
     async def get_status() -> dict:

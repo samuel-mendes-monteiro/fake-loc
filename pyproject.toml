@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "locsim"
+name = "fakeloc"
 version = "0.1.0"
 description = "Simula a localização do iPhone por um mapa no navegador, sobre o pymobiledevice3."
 readme = "README.md"
@@ -21,12 +21,12 @@ dependencies = [
 dev = ["pytest", "pytest-asyncio", "ruff", "build"]
 
 [project.scripts]
-locsim = "locsim.cli:main"
+fakeloc = "fakeloc.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/locsim"]
+packages = ["src/fakeloc"]
 # o frontend compilado fica no .gitignore, mas tem que ir no pacote
-artifacts = ["src/locsim/static/**"]
+artifacts = ["src/fakeloc/static/**"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

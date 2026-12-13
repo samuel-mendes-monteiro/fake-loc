@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from typing import Literal, Protocol
 
-from locsim.models import DeviceInfo, Location, LocsimError
+from fakeloc.models import DeviceInfo, FakeLocError, Location
 
 Stage = Literal["mount"]
 
@@ -29,7 +29,7 @@ class DeviceBackend(Protocol):
     def tunnel_id(self, udid: str) -> str | None:
         """Identificador do túnel atual para o aparelho (o endereço), ou None se não houver."""
 
-    async def diagnose(self, udid: str) -> LocsimError | None:
+    async def diagnose(self, udid: str) -> FakeLocError | None:
         """Explica por que o túnel não sobe, ou None se não achar motivo."""
 
     async def open_session(self, udid: str, on_stage: Callable[[Stage], None]) -> DeviceSession:

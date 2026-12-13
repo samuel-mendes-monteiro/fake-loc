@@ -10,8 +10,8 @@ from pymobiledevice3.exceptions import (
     UserDeniedPairingError,
 )
 
-from locsim.errors import NO_DEVICE, NOT_READY, translate, unsupported_ios
-from locsim.models import LocsimError
+from fakeloc.errors import NO_DEVICE, NOT_READY, translate, unsupported_ios
+from fakeloc.models import FakeLocError
 
 
 @pytest.mark.parametrize(
@@ -51,8 +51,8 @@ def test_unknown_never_leaks_traceback():
     assert e.code == "UNKNOWN" and "Traceback" not in e.message and "RuntimeError" in e.message
 
 
-def test_locsim_error_passes_through():
-    original = LocsimError("X", "y")
+def test_fakeloc_error_passes_through():
+    original = FakeLocError("X", "y")
     assert translate(original) is original
 
 

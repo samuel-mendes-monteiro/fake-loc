@@ -4,12 +4,12 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
+from fakeloc.config import ConfigStore
+from fakeloc.geocode import Place
+from fakeloc.manager import DeviceManager
+from fakeloc.models import DeviceInfo, FakeLocError
+from fakeloc.server import create_app
 from fakes import FakeBackend
-from locsim.config import ConfigStore
-from locsim.geocode import Place
-from locsim.manager import DeviceManager
-from locsim.models import DeviceInfo, LocsimError
-from locsim.server import create_app
 
 IPHONE = DeviceInfo("00008120-AAAA", "iPhone de Teste", "iPhone 14 Pro", "27.2.1")
 ORIGIN = {"Origin": "http://localhost:8000"}
@@ -199,7 +199,7 @@ def test_search_proxies_geocoder(setup):
 
 
 def test_search_failure_502(setup):
-    err = LocsimError("SEARCH_FAILED", "A busca de endereços falhou. Tente de novo em instantes.")
+    err = FakeLocError("SEARCH_FAILED", "A busca de endereços falhou. Tente de novo em instantes.")
     client, _ = setup(geocoder=FakeGeocoder(error=err))
     with client:
         r = client.get("/api/search", params={"q": "unb"})

@@ -11,18 +11,18 @@ test("appleScriptString escapa barra e aspas", () => {
   assert.equal(appleScriptString('a "b" \\c'), '"a \\"b\\" \\\\c"');
 });
 
-test("backendCommand roda o locsim do repositório em segundo plano, com log e SUDO_USER", () => {
+test("backendCommand roda o fakeloc do repositório em segundo plano, com log e SUDO_USER", () => {
   const cmd = backendCommand({
-    locsim: "/repo/.venv/bin/locsim",
+    fakeloc: "/repo/.venv/bin/fakeloc",
     port: 8123,
     parentPid: 999,
     user: "ana",
-    logPath: "/Users/ana/Library/Logs/locsim.log",
+    logPath: "/Users/ana/Library/Logs/fakeloc.log",
   });
   assert.equal(
     cmd,
-    "SUDO_USER='ana' '/repo/.venv/bin/locsim' --port 8123 --no-browser --parent-pid 999" +
-      " > '/Users/ana/Library/Logs/locsim.log' 2>&1 &",
+    "SUDO_USER='ana' '/repo/.venv/bin/fakeloc' --port 8123 --no-browser --parent-pid 999" +
+      " > '/Users/ana/Library/Logs/fakeloc.log' 2>&1 &",
   );
 });
 
@@ -64,7 +64,7 @@ test("waitForServer para logo quando o servidor morreu", async () => {
 test("backendError reconhece falhas no log", () => {
   const { backendError } = require("./lib");
   assert.equal(backendError(""), null);
-  assert.equal(backendError("locsim 0.1.0 em http://localhost:1"), null);
+  assert.equal(backendError("fakeloc 0.1.0 em http://localhost:1"), null);
   assert.equal(
     backendError("PermissionError: [Errno 1] Operation not permitted: '/x/.venv/pyvenv.cfg'"),
     "SEM_ACESSO",

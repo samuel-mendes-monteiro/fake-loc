@@ -1,4 +1,4 @@
-"""Traduz exceções do pymobiledevice3 (e do sistema) em LocsimError com mensagem em português."""
+"""Traduz exceções do pymobiledevice3 (e do sistema) em FakeLocError com mensagem em português."""
 
 from pymobiledevice3.exceptions import (
     ConnectionFailedError,
@@ -11,10 +11,10 @@ from pymobiledevice3.exceptions import (
     UserDeniedPairingError,
 )
 
-from locsim.models import LocsimError
+from fakeloc.models import FakeLocError
 
-NO_DEVICE = LocsimError("NO_DEVICE", "Conecte o iPhone pelo cabo.")
-NOT_READY = LocsimError("NOT_READY", "Aguarde: conectando ao iPhone.")
+NO_DEVICE = FakeLocError("NO_DEVICE", "Conecte o iPhone pelo cabo.")
+NOT_READY = FakeLocError("NOT_READY", "Aguarde: conectando ao iPhone.")
 
 _DEV_MODE = "Ative o Modo de Desenvolvedor: Ajustes > Privacidade e Segurança > Modo de Desenvolvedor."
 _NOT_TRUSTED = "Desbloqueie o iPhone e toque em Confiar."
@@ -41,18 +41,18 @@ _TABLE: list[tuple[tuple[type[BaseException], ...], str, str, str | None]] = [
 ]
 
 
-def translate(exc: BaseException) -> LocsimError:
-    if isinstance(exc, LocsimError):
+def translate(exc: BaseException) -> FakeLocError:
+    if isinstance(exc, FakeLocError):
         return exc
     for classes, code, message, action in _TABLE:
         if isinstance(exc, classes):
-            return LocsimError(code, message, action)
-    return LocsimError("UNKNOWN", f"Erro inesperado: {type(exc).__name__}. Veja o terminal para detalhes.")
+            return FakeLocError(code, message, action)
+    return FakeLocError("UNKNOWN", f"Erro inesperado: {type(exc).__name__}. Veja o terminal para detalhes.")
 
 
-def unsupported_ios(version: str) -> LocsimError | None:
+def unsupported_ios(version: str) -> FakeLocError | None:
     """Erro se a versão for anterior ao iOS 17 ou ilegível; None se for suportada."""
     major = version.split(".", 1)[0]
     if major.isdigit() and int(major) >= 17:
         return None
-    return LocsimError("UNSUPPORTED_IOS", _UNSUPPORTED)
+    return FakeLocError("UNSUPPORTED_IOS", _UNSUPPORTED)

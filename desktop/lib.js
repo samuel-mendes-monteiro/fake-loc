@@ -11,13 +11,13 @@ function appleScriptString(s) {
 
 /**
  * Comando que o app roda como root (pela janela de senha do macOS).
- * - SUDO_USER: o osascript não define, e a config precisa ficar na home do usuário (~/.locsim).
+ * - SUDO_USER: o osascript não define, e a config precisa ficar na home do usuário (~/.fakeloc).
  * - --parent-pid: o servidor termina sozinho quando o app fecha (o app não pode encerrar um processo root).
  * - `&`: o osascript volta logo; a saída vai para o log.
  */
-function backendCommand({ locsim, port, parentPid, user, logPath }) {
+function backendCommand({ fakeloc, port, parentPid, user, logPath }) {
   return (
-    `SUDO_USER=${shellQuote(user)} ${shellQuote(locsim)} --port ${port} --no-browser --parent-pid ${parentPid}` +
+    `SUDO_USER=${shellQuote(user)} ${shellQuote(fakeloc)} --port ${port} --no-browser --parent-pid ${parentPid}` +
     ` > ${shellQuote(logPath)} 2>&1 &`
   );
 }

@@ -12,11 +12,11 @@ app.whenReady().then(async () => {
   fs.mkdirSync(OUT, { recursive: true });
   for (const theme of ["light", "dark"]) {
     await win.loadURL(URL);
-    await win.webContents.executeJavaScript(`localStorage.setItem("locsim-theme", "${theme}")`);
+    await win.webContents.executeJavaScript(`localStorage.setItem("fakeloc-theme", "${theme}")`);
     await win.loadURL(URL);
     await new Promise((r) => setTimeout(r, 4000)); // tiles do mapa
     const img = await win.webContents.capturePage();
-    fs.writeFileSync(path.join(OUT, `locsim-${theme}.jpg`), img.resize({ width: 1600 }).toJPEG(82));
+    fs.writeFileSync(path.join(OUT, `fakeloc-${theme}.jpg`), img.resize({ width: 1600 }).toJPEG(82));
   }
   app.quit();
 });

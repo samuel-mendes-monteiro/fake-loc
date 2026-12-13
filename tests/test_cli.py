@@ -4,8 +4,8 @@ import socket
 import pytest
 import uvicorn
 
-from locsim import cli
-from locsim.config import ConfigStore
+from fakeloc import cli
+from fakeloc.config import ConfigStore
 
 
 @pytest.fixture
@@ -22,7 +22,7 @@ def env(monkeypatch, tmp_path):
 def test_refuses_without_root(monkeypatch, capsys):
     monkeypatch.setattr(os, "geteuid", lambda: 501)
     assert cli.main([]) == 1
-    assert "Rode com sudo: sudo locsim" in capsys.readouterr().err
+    assert "Rode com sudo: sudo fakeloc" in capsys.readouterr().err
 
 
 def test_binds_localhost_only(env):

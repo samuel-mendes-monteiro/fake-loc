@@ -7,12 +7,12 @@ from dataclasses import dataclass
 
 import httpx
 
-from locsim import __version__
-from locsim.models import LocsimError
+from fakeloc import __version__
+from fakeloc.models import FakeLocError
 
 URL = "https://nominatim.openstreetmap.org/search"
-USER_AGENT = f"locsim/{__version__} (+https://github.com/samuel-mendes-monteiro/locsim)"
-SEARCH_FAILED = LocsimError("SEARCH_FAILED", "A busca de endereços falhou. Tente de novo em instantes.")
+USER_AGENT = f"fakeloc/{__version__} (+https://github.com/samuel-mendes-monteiro/fake-loc)"
+SEARCH_FAILED = FakeLocError("SEARCH_FAILED", "A busca de endereços falhou. Tente de novo em instantes.")
 
 
 @dataclass(frozen=True)

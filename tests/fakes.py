@@ -3,8 +3,8 @@
 import asyncio
 from collections.abc import Callable
 
-from locsim.backend import Stage
-from locsim.models import DeviceInfo, Location, LocsimError
+from fakeloc.backend import Stage
+from fakeloc.models import DeviceInfo, FakeLocError, Location
 
 
 class FakeSession:
@@ -40,7 +40,7 @@ class FakeBackend:
     def __init__(self, devices: list[DeviceInfo]) -> None:
         self.devices = list(devices)
         self.tunnels: dict[str, str] = {d.udid: "t1" for d in devices}
-        self.diagnosis: LocsimError | None = None
+        self.diagnosis: FakeLocError | None = None
         self.open_errors: list[BaseException] = []
         self.sessions: list[FakeSession] = []
         self.revealed: list[str] = []
@@ -59,7 +59,7 @@ class FakeBackend:
     def tunnel_id(self, udid: str) -> str | None:
         return self.tunnels.get(udid)
 
-    async def diagnose(self, udid: str) -> LocsimError | None:
+    async def diagnose(self, udid: str) -> FakeLocError | None:
         return self.diagnosis
 
     async def open_session(self, udid: str, on_stage: Callable[[Stage], None]) -> FakeSession:

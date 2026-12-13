@@ -19,7 +19,7 @@ app.whenReady().then(async () => {
   const png = path.join(dir, "icon-1024.png");
   fs.writeFileSync(png, img.toPNG());
 
-  const set = fs.mkdtempSync(path.join(os.tmpdir(), "locsim-icon-")) + "/locsim.iconset";
+  const set = fs.mkdtempSync(path.join(os.tmpdir(), "fakeloc-icon-")) + "/fakeloc.iconset";
   fs.mkdirSync(set);
   for (const size of [16, 32, 128, 256, 512]) {
     execFileSync("sips", ["-z", `${size}`, `${size}`, png, "--out", `${set}/icon_${size}x${size}.png`], { stdio: "ignore" });

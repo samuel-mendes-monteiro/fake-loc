@@ -1,4 +1,4 @@
-"""Configuração e favoritos em ~/.locsim/config.json do usuário real (mesmo rodando com sudo)."""
+"""Configuração e favoritos em ~/.fakeloc/config.json (antes ~/.locsim) do usuário real (mesmo rodando com sudo)."""
 
 import json
 import logging
@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
-from locsim.models import Favorite, Location
+from fakeloc.models import Favorite, Location
 
 logger = logging.getLogger(__name__)
 
@@ -43,9 +43,10 @@ def _config_from_json(data: dict) -> Config:
 
 
 class ConfigStore:
-    def __init__(self, path: Path, owner: tuple[int, int] | None) -> None:
+    def __init__(self, path: Path, owner: tuple[int, int] | None, legacy_path: Path | None = None) -> None:
         self.path = path
         self.owner = owner
+        self.legacy_path = legacy_path  # config do tempo em que o projeto se chamava locsim
 
     @classmethod
     def for_current_user(cls) -> ConfigStore:
@@ -54,9 +55,13 @@ class ConfigStore:
         if sudo_user:
             entry = pwd.getpwnam(sudo_user)
             owner = (entry.pw_uid, entry.pw_gid)
-        return cls(real_home() / ".locsim" / "config.json", owner)
+        home = real_home()
+        return cls(home / ".fakeloc" / "config.json", owner, legacy_path=home / ".locsim" / "config.json")
 
     def load(self) -> Config:
+        if not self.path.exists() and self.legacy_path is not None and self.legacy_path.exists():
+            logger.warning("copiando a configuração de %s para %s", self.legacy_path, self.path)
+            self.save(ConfigStore(self.legacy_path, None).load())
         try:
             raw = self.path.read_text()
         except FileNotFoundError:

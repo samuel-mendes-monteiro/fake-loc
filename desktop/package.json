@@ -1,9 +1,9 @@
 {
-  "name": "locsim-desktop",
-  "productName": "locsim",
+  "name": "fakeloc-desktop",
+  "productName": "Fake Loc",
   "version": "0.1.0",
   "private": true,
-  "description": "App do Mac para o locsim (uso pessoal: usa o Python do repositório).",
+  "description": "App do Mac para o fakeloc (uso pessoal: usa o Python do repositório).",
   "license": "GPL-3.0-only",
   "main": "main.js",
   "scripts": {

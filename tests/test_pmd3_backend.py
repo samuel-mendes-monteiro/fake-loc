@@ -1,7 +1,7 @@
 import asyncio
 
-from locsim import pmd3_backend
-from locsim.pmd3_backend import Pmd3Backend
+from fakeloc import pmd3_backend
+from fakeloc.pmd3_backend import Pmd3Backend
 
 
 class FakeCore:

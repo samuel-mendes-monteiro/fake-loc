@@ -3,8 +3,8 @@ import pwd
 from pathlib import Path
 from types import SimpleNamespace
 
-from locsim.config import ConfigStore, real_home
-from locsim.models import DeviceInfo, Location, LocsimError, State, Status
+from fakeloc.config import ConfigStore, real_home
+from fakeloc.models import DeviceInfo, FakeLocError, Location, State, Status
 
 
 def test_real_home_uses_sudo_user(monkeypatch):
@@ -57,7 +57,7 @@ def test_status_to_json():
         state=State.ERRO,
         device=dev,
         location=None,
-        error=LocsimError("DEV_MODE_OFF", "Ative...", "reveal_developer_mode"),
+        error=FakeLocError("DEV_MODE_OFF", "Ative...", "reveal_developer_mode"),
         candidates=[dev],
         last_applied=Location(1.0, 2.0),
     )
@@ -67,3 +67,26 @@ def test_status_to_json():
     assert j["error"] == {"code": "DEV_MODE_OFF", "message": "Ative...", "action": "reveal_developer_mode"}
     assert j["location"] is None and j["last_applied"] == {"lat": 1.0, "lon": 2.0}
     assert len(j["candidates"]) == 1
+
+
+def test_migrates_config_from_old_locsim_folder(tmp_path):
+    # O projeto se chamava locsim: favoritos salvos em ~/.locsim continuam valendo.
+    old = tmp_path / ".locsim" / "config.json"
+    old.parent.mkdir()
+    old.write_text('{"favorites": [{"id": "a1", "name": "Casa", "lat": 1.0, "lon": 2.0}], "port": 8000}')
+    new = tmp_path / ".fakeloc" / "config.json"
+    store = ConfigStore(new, None, legacy_path=old)
+    cfg = store.load()
+    assert [f.name for f in cfg.favorites] == ["Casa"]
+    assert new.exists()  # copiado para o lugar novo
+    assert old.exists()  # o antigo fica intacto
+
+
+def test_new_config_wins_over_old(tmp_path):
+    old = tmp_path / ".locsim" / "config.json"
+    old.parent.mkdir()
+    old.write_text('{"favorites": [{"id": "a1", "name": "Velho", "lat": 1.0, "lon": 2.0}]}')
+    new = tmp_path / ".fakeloc" / "config.json"
+    new.parent.mkdir()
+    new.write_text('{"favorites": []}')
+    assert ConfigStore(new, None, legacy_path=old).load().favorites == []

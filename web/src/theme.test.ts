@@ -18,6 +18,6 @@ describe("tema", () => {
     expect(nextTheme("dark")).toBe("light");
   });
   it("chave do localStorage", () => {
-    expect(THEME_KEY).toBe("locsim-theme");
+    expect(THEME_KEY).toBe("fakeloc-theme");
   });
 });
