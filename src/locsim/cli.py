@@ -3,10 +3,13 @@
 import argparse
 import logging
 import os
+import signal
 import socket
 import sys
 import threading
+import time
 import webbrowser
+from collections.abc import Callable
 from pathlib import Path
 
 import httpx
@@ -37,11 +40,37 @@ def open_browser_later(url: str) -> None:
     threading.Timer(1.0, webbrowser.open, args=[url]).start()
 
 
+def watch_parent(pid: int, on_gone: Callable[[], None], interval: float = 1.0) -> None:
+    """Chama `on_gone` quando o processo `pid` deixar de existir.
+
+    Usado pelo app do Mac: o app não tem permissão para encerrar um processo root, então é o servidor que
+    termina sozinho quando o app fecha (inclusive se ele travar ou for fechado à força).
+    """
+
+    def loop() -> None:
+        while True:
+            time.sleep(interval)
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                on_gone()
+                return
+            except PermissionError:
+                pass  # existe, mas é de outro usuário
+
+    threading.Thread(target=loop, name="locsim-parent-watch", daemon=True).start()
+
+
+def stop_server() -> None:
+    os.kill(os.getpid(), signal.SIGINT)  # o uvicorn trata como Ctrl+C e encerra com calma
+
+
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="locsim", description="Simula a localização do iPhone por um mapa.")
     parser.add_argument("--port", type=int, help="porta local (padrão: a da config, 8000)")
     parser.add_argument("--udid", help="usar só este iPhone")
     parser.add_argument("--no-browser", action="store_true", help="não abrir o navegador")
+    parser.add_argument("--parent-pid", type=int, help=argparse.SUPPRESS)  # usado pelo app do Mac
     parser.add_argument("--version", action="version", version=f"locsim {__version__}")
     return parser.parse_args(argv)
 
@@ -72,6 +101,8 @@ def main(argv: list[str] | None = None) -> int:
     print(NOTICE)
     if not args.no_browser:
         open_browser_later(url)
+    if args.parent_pid is not None:
+        watch_parent(args.parent_pid, stop_server)
     logging.basicConfig(level=logging.WARNING)
     uvicorn.run(app, host=HOST, port=port, log_level="warning")
     return 0

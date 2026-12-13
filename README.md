@@ -1,6 +1,11 @@
 # locsim
 
-Simula a localização do iPhone pelo Mac: um mapa no navegador onde um clique muda o GPS do aparelho.
+Simula a localização do iPhone pelo Mac: um mapa onde um clique muda o GPS do aparelho.
+
+![locsim no modo escuro, com a localização simulada na Avenida Paulista](docs/img/locsim-dark.jpg)
+
+<sub>Imagem gerada com um iPhone de demonstração (`scripts/demo_server.py`). Também há a
+[versão no modo claro](docs/img/locsim-light.jpg).</sub>
 
 ## O problema
 
@@ -22,6 +27,8 @@ que faltava, a experiência de uso.
 
 ## O que eu fiz
 
+- **App do Mac** (Electron): abre com um clique pelo Launchpad, pede a senha do Mac e mostra o mapa numa janela
+  própria.
 - **Interface web** (TypeScript + Vite + Leaflet): mapa do OpenStreetMap, busca de endereços, favoritos, botão
   "Voltar à localização real" e modo escuro.
 - **Barra de status** sempre visível: verde só quando o iPhone confirmou a localização, amarelo enquanto conecta,
@@ -34,7 +41,7 @@ que faltava, a experiência de uso.
   vindos de outros sites.
 - **Contornos para dois bugs do pymobiledevice3** achados testando com um iPhone real (o monitor USB morria ao
   tirar o cabo, e a reconexão travava no túnel antigo). Detalhes em [docs/pymobiledevice3.md](docs/pymobiledevice3.md).
-- **Testes:** 90 no backend (com um iPhone falso) e 15 no frontend.
+- **Testes:** 93 no backend (com um iPhone falso), 18 no frontend e 6 no app do Mac.
 
 ## Requisitos
 
@@ -55,7 +62,38 @@ python3.14 -m venv .venv
 (cd web && npm install && npm run build)
 ```
 
-## Uso
+## App do Mac (passo a passo)
+
+O app é para uso pessoal: ele usa o Python instalado na pasta do repositório, então precisa da
+[instalação](#instalação) acima feita antes, e a pasta não pode mudar de lugar.
+
+1. Instale o locsim e compile a interface (seção [Instalação](#instalação)).
+2. Instale as dependências do app (precisa do Node.js 20+):
+   ```bash
+   cd desktop
+   npm install
+   ```
+3. Gere o app. Ele é copiado para `~/Applications/locsim.app`:
+   ```bash
+   npm run app
+   ```
+4. Conecte o iPhone pelo cabo e desbloqueie.
+5. Abra o **locsim** pelo Launchpad ou pelo Spotlight (⌘ espaço, "locsim").
+6. Digite a senha do Mac na janela do sistema. É ela que permite criar o túnel com o iPhone.
+7. O mapa abre na janela do app. Use como na página web: clique no mapa e em **"Ir para cá"**.
+8. Para sair, feche a janela (ou ⌘Q). Se a localização simulada estiver ativa, o app pergunta se você quer voltar
+   à localização real antes.
+
+Como funciona:
+
+- **Porta:** o app escolhe uma porta livre sozinho, então não importa se a 8000 estiver ocupada.
+- **Encerramento:** o servidor Python roda como root e termina sozinho quando o app fecha, mesmo se o app travar.
+- **Log:** fica em `~/Library/Logs/locsim.log`. É o primeiro lugar para olhar se algo der errado.
+- **Atualizar:** depois de um `git pull`, rode de novo `(cd web && npm run build)`. Só é preciso rodar
+  `npm run app` de novo se algo dentro de `desktop/` mudar.
+- **Ícone:** usa o ícone padrão do Electron.
+
+## Uso pelo Terminal
 
 ```bash
 sudo .venv/bin/locsim
@@ -100,6 +138,10 @@ Favoritos e configuração ficam em `~/.locsim/config.json` (na sua home, mesmo 
 (cd web && npm test)        # frontend
 LOCSIM_DEV=1 sudo -E .venv/bin/locsim --no-browser   # backend aceitando o Vite
 (cd web && npm run dev)     # frontend com recarga automática em localhost:5173
+(cd desktop && npm test)    # funções do app do Mac
+(cd desktop && npm start)   # app do Mac sem empacotar
+.venv/bin/python scripts/demo_server.py   # servidor com iPhone falso em localhost:8766 (sem sudo)
+(cd desktop && npx electron scripts/screenshot.js)   # gera as imagens do README (com o demo rodando)
 ```
 
 O design está em [docs/superpowers/specs](docs/superpowers/specs/2026-12-12-locsim-design.md), o plano em

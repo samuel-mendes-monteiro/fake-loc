@@ -1,0 +1,18 @@
+{
+  "name": "locsim-desktop",
+  "productName": "locsim",
+  "version": "0.1.0",
+  "private": true,
+  "description": "App do Mac para o locsim (uso pessoal: usa o Python do repositório).",
+  "license": "GPL-3.0-only",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test lib.test.js",
+    "app": "node scripts/build-app.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.7.0"
+  }
+}

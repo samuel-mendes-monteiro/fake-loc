@@ -63,3 +63,23 @@ def test_port_in_use(env, capsys):
         assert cli.main(["--no-browser", "--port", str(port)]) == 1
     assert f"A porta {port} já está em uso. Use --port." in capsys.readouterr().err
     assert runs == []
+
+
+def test_watch_parent_calls_back_when_parent_exits():
+    import subprocess
+    import sys
+    import threading
+
+    child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(0.2)"])
+    gone = threading.Event()
+    cli.watch_parent(child.pid, gone.set, interval=0.05)
+    assert not gone.is_set()
+    child.wait()
+    assert gone.wait(2)
+
+
+def test_parent_pid_option_starts_watcher(env, monkeypatch):
+    watched: list[int] = []
+    monkeypatch.setattr(cli, "watch_parent", lambda pid, on_gone, interval=1.0: watched.append(pid))
+    assert cli.main(["--no-browser", "--port", "0", "--parent-pid", "4242"]) == 0
+    assert watched == [4242]

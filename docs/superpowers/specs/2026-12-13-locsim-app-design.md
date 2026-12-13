@@ -1,0 +1,46 @@
+# locsim.app — app Electron para o Mac do autor
+
+**Data:** 2026-12-13
+**Status:** aprovado ("Só pro meu Mac, pode seguir").
+
+## Intenção
+
+Abrir o locsim com um clique (Launchpad/Dock), sem Terminal e sem navegador. Uso pessoal, só neste Mac.
+
+## Objetivos
+
+- Clicar em "locsim" → janela do macOS pede a senha de administrador → o mapa abre numa janela própria.
+- Fechar a janela com localização simulada ativa → perguntar se volta à localização real antes de sair.
+- Ao sair, o processo Python (root) também termina, mesmo se o app travar ou for fechado à força.
+- Porta livre escolhida sozinha (a 8000 é usada pelo InvestTrack).
+- Passo a passo no README, com uma imagem da interface.
+
+## Fora do escopo
+
+- Distribuir para outras pessoas: sem Python embutido, sem assinatura ou notarização da Apple.
+- Serviço root permanente (privileged helper) para não pedir senha.
+- Ícone próprio (usa o padrão do Electron).
+
+## Abordagens
+
+| Abordagem | Trade-off |
+|---|---|
+| **A. Electron chama o Python do `.venv` do repositório com senha via `osascript ... with administrator privileges`** ✅ | Simples; pede senha a cada abertura; depende da pasta do repositório |
+| B. Python + pymobiledevice3 embutidos (PyInstaller) | App autônomo de 150+ MB; só faz sentido para distribuir |
+| C. Helper root instalado via launchd | Sem senha a cada vez, mas um serviço root sempre rodando e instalação complexa |
+
+Escolhida: A, porque o app é só para este Mac.
+
+## Decisões
+
+- Código em `desktop/` (JavaScript puro, sem etapa de compilação); `npm run app` gera `locsim.app` com
+  `@electron/packager` e copia para `~/Applications`.
+- O caminho do repositório é gravado no build (`desktop/repo.json`, fora do git).
+- O backend ganha `--parent-pid PID`: termina sozinho quando o processo do app some. O app não consegue matar um
+  processo root, e assim um app fechado à força também não deixa o Python rodando.
+- Como `osascript` não define `SUDO_USER`, o app passa `SUDO_USER=<usuário>` para a config continuar na home do
+  usuário (`~/.locsim`).
+- Log do backend em `~/Library/Logs/locsim.log`.
+- Voltar à localização real ao sair: `fetch` feito de dentro da própria página, para passar na checagem de origem.
+- Imagem do README gerada com um iPhone falso (`scripts/demo_server.py`), sem nome de aparelho, favoritos ou
+  localização reais.
