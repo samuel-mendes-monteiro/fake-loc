@@ -3,6 +3,7 @@ import { ApiError } from "./api";
 import * as favorites from "./favorites";
 import { clearCandidate, initMap, showActive } from "./map";
 import { initSearch } from "./search";
+import { initThemeButton } from "./theme";
 import { statusView } from "./status";
 import type { Status } from "./types";
 import "./style.css";
@@ -49,6 +50,7 @@ export async function goTo(lat: number, lon: number): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  initThemeButton($("theme") as HTMLButtonElement);
   const first = await api.getStatus().catch(() => null);
   initMap($("map"), first?.location ?? first?.last_applied ?? null, {
     onGo: goTo,

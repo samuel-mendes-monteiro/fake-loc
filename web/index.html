@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>locsim</title>
+    <script>
+      // aplica o tema antes de desenhar a página, para não piscar claro
+      try {
+        const t = localStorage.getItem("locsim-theme");
+        const dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      } catch {}
+    </script>
   </head>
   <body>
     <header id="status" class="status gray">
@@ -11,6 +19,7 @@
       <span id="status-text">Carregando…</span>
       <span id="status-device" class="device"></span>
       <button id="reveal" hidden>Mostrar opção no iPhone</button>
+      <button id="theme" class="icon"></button>
     </header>
     <div id="choose" class="choose" hidden></div>
     <main>
