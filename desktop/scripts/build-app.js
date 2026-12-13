@@ -39,7 +39,8 @@ run("npx", [
   "--platform=darwin", `--arch=${process.arch}`,
   "--out=dist", "--overwrite",
   "--app-bundle-id=io.github.samuel-mendes-monteiro.locsim",
-  "--ignore=^/dist", "--ignore=^/scripts", "--ignore=\\.test\\.js$",
+  "--icon=icon/icon.icns",
+  "--ignore=^/dist", "--ignore=^/scripts", "--ignore=^/icon", "--ignore=\\.test\\.js$",
 ]);
 const built = path.join(desktop, "dist", `locsim-darwin-${process.arch}`, "locsim.app");
 run("codesign", ["--force", "--deep", "--sign", "-", built]); // assinatura local (ad hoc), exigida no Apple Silicon

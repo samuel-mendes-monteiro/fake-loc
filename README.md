@@ -94,7 +94,6 @@ Como funciona:
 - **Encerramento:** o servidor Python roda como root e termina sozinho quando o app fecha, mesmo se o app travar.
 - **Log:** fica em `~/Library/Logs/locsim.log`. É o primeiro lugar para olhar se algo der errado.
 - **Atualizar:** depois de um `git pull`, rode `(cd web && npm run build)` e `(cd desktop && npm run app)`.
-- **Ícone:** usa o ícone padrão do Electron.
 
 ## Uso pelo Terminal
 
@@ -145,6 +144,7 @@ LOCSIM_DEV=1 sudo -E .venv/bin/locsim --no-browser   # backend aceitando o Vite
 (cd desktop && npm start)   # app do Mac sem empacotar
 .venv/bin/python scripts/demo_server.py   # servidor com iPhone falso em localhost:8766 (sem sudo)
 (cd desktop && npx electron scripts/screenshot.js)   # gera as imagens do README (com o demo rodando)
+(cd desktop && npx electron scripts/make-icon.js)    # gera desktop/icon/icon.icns a partir do icon.svg
 ```
 
 O design está em [docs/superpowers/specs](docs/superpowers/specs/2026-12-12-locsim-design.md), o plano em

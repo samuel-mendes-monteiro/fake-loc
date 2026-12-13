@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Ícone do locsim: alfinete de localização sobre um mapa. Grade de ícones do macOS: 824 px com margem de 100 px. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="pin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbe4f3"/>
+    </linearGradient>
+    <clipPath id="tile"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#0b1a44" flood-opacity="0.45"/>
+    </filter>
+    <filter id="tileShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" filter="url(#tileShadow)"/>
+
+  <g clip-path="url(#tile)" fill="none" stroke="#ffffff" stroke-linecap="round">
+    <!-- quarteirões -->
+    <g stroke-opacity="0.13" stroke-width="10">
+      <path d="M100 300 H924 M100 520 H924 M100 740 H924"/>
+      <path d="M290 100 V924 M520 100 V924 M740 100 V924"/>
+    </g>
+    <!-- avenidas -->
+    <g stroke-opacity="0.28" stroke-width="26">
+      <path d="M60 860 L980 180"/>
+      <path d="M120 120 C 330 330, 600 420, 980 470"/>
+    </g>
+  </g>
+
+  <!-- marca no chão -->
+  <ellipse cx="512" cy="792" rx="118" ry="36" fill="#0b1a44" fill-opacity="0.35"/>
+  <ellipse cx="512" cy="792" rx="190" ry="58" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="10"/>
+
+  <!-- alfinete -->
+  <path filter="url(#shadow)" fill="url(#pin)"
+        d="M512 790 C 452 706, 330 600, 330 462 A 182 182 0 1 1 694 462 C 694 600, 572 706, 512 790 Z"/>
+  <circle cx="512" cy="462" r="84" fill="#16a34a"/>
+  <circle cx="512" cy="462" r="84" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="10"/>
+</svg>

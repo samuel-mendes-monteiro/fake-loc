@@ -19,7 +19,6 @@ Abrir o locsim com um clique (Launchpad/Dock), sem Terminal e sem navegador. Uso
 
 - Distribuir para outras pessoas: sem Python embutido, sem assinatura ou notarização da Apple.
 - Serviço root permanente (privileged helper) para não pedir senha.
-- Ícone próprio (usa o padrão do Electron).
 
 ## Abordagens
 
@@ -47,3 +46,4 @@ Escolhida: A, porque o app é só para este Mac.
 - Voltar à localização real ao sair: `fetch` feito de dentro da própria página, para passar na checagem de origem.
 - Imagem do README gerada com um iPhone falso (`scripts/demo_server.py`), sem nome de aparelho, favoritos ou
   localização reais.
+- Ícone próprio (adicionado depois): `desktop/icon/icon.svg`, convertido em `.icns` por `scripts/make-icon.js`.
