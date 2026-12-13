@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>locsim</title>
+  </head>
+  <body>
+    <header id="status" class="status gray">
+      <span id="status-dot" class="dot"></span>
+      <span id="status-text">Carregando…</span>
+      <span id="status-device" class="device"></span>
+      <button id="reveal" hidden>Mostrar opção no iPhone</button>
+    </header>
+    <div id="choose" class="choose" hidden></div>
+    <main>
+      <aside class="panel">
+        <input id="search" type="search" placeholder="Buscar endereço…" autocomplete="off" />
+        <ul id="results" class="list"></ul>
+        <h2>Favoritos</h2>
+        <ul id="favorites" class="list"></ul>
+        <button id="clear" class="danger" disabled>Voltar à localização real</button>
+      </aside>
+      <div id="map"></div>
+    </main>
+    <footer>A localização continua ativa até você voltar à real ou reiniciar o iPhone.</footer>
+    <div id="toast" class="toast" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font-family: -apple-system, system-ui, sans-serif; font-size: 14px; color: #111; }
+body { display: flex; flex-direction: column; }
+.status { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #ddd; }
+.status .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.status.green .dot { background: #16a34a; } .status.green { background: #f0fdf4; }
+.status.yellow .dot { background: #eab308; } .status.yellow { background: #fefce8; }
+.status.red .dot { background: #dc2626; } .status.red { background: #fef2f2; }
+.status.gray .dot { background: #9ca3af; } .status.gray { background: #f9fafb; }
+.status .device { margin-left: auto; color: #555; }
+.choose { padding: 10px 14px; display: flex; gap: 8px; border-bottom: 1px solid #ddd; }
+main { flex: 1; display: flex; min-height: 0; }
+.panel { width: 300px; padding: 12px; border-right: 1px solid #ddd; display: flex; flex-direction: column; gap: 8px; overflow: auto; }
+.panel h2 { font-size: 13px; text-transform: uppercase; color: #666; margin: 12px 0 0; }
+#map { flex: 1; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { padding: 6px 4px; border-bottom: 1px solid #eee; display: flex; gap: 4px; align-items: center; }
+.list li .name { flex: 1; cursor: pointer; }
+.list li .name:hover { text-decoration: underline; }
+input[type="search"] { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+button { padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; }
+button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+button.danger { border-color: #dc2626; color: #dc2626; margin-top: auto; }
+button:disabled { opacity: 0.5; cursor: default; }
+.popup { display: flex; flex-direction: column; gap: 6px; min-width: 160px; }
+.popup p { margin: 0; } .popup .coords { color: #666; font-size: 12px; }
+footer { padding: 6px 14px; font-size: 12px; color: #666; border-top: 1px solid #ddd; }
+.toast { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%); background: #dc2626; color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 1000; max-width: 80%; }
