@@ -18,13 +18,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-asyncio", "ruff"]
+dev = ["pytest", "pytest-asyncio", "ruff", "build"]
 
 [project.scripts]
 locsim = "locsim.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/locsim"]
+# o frontend compilado fica no .gitignore, mas tem que ir no pacote
+artifacts = ["src/locsim/static/**"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

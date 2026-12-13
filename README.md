@@ -1,13 +1,89 @@
 # locsim
 
-Simula a localização do iPhone (iOS 17+) pelo Mac: um mapa no navegador onde um clique muda o GPS do aparelho.
+Simula a localização do iPhone pelo Mac: um mapa no navegador onde um clique muda o GPS do aparelho.
 
-> Em construção. Veja o [design](docs/superpowers/specs/2026-12-12-locsim-design.md) e o [plano](docs/superpowers/plans/2026-12-12-locsim.md).
+Um comando (`sudo locsim`) cuida do túnel com o iPhone (iOS 17+), monta a imagem de desenvolvedor, abre
+`http://localhost:8000` e se reconecta sozinho se o cabo sair.
+
+## Requisitos
+
+- macOS (é onde foi testado; não há nada que impeça Linux, mas não foi testado).
+- Python 3.14.
+- iPhone com **iOS 17 ou mais novo**, com o **Modo de Desenvolvedor** ativado
+  (Ajustes > Privacidade e Segurança > Modo de Desenvolvedor).
+- **Cabo USB.** O locsim não usa Wi-Fi em nenhum momento.
+- Para compilar o frontend a partir do código: Node.js 20+.
+
+## Instalação
+
+```bash
+git clone https://github.com/samuel-mendes-monteiro/locsim.git
+cd locsim
+python3.14 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+(cd web && npm install && npm run build)
+```
+
+## Uso
+
+```bash
+sudo .venv/bin/locsim
+```
+
+O navegador abre sozinho. Clique no mapa e depois em **"Ir para cá"**; a barra fica verde quando o iPhone
+confirmar. Busque endereços, salve favoritos e use **"Voltar à localização real"** para desfazer.
+
+| Opção | O que faz |
+|---|---|
+| `--port 8765` | usa outra porta (a padrão é 8000) |
+| `--udid <UDID>` | usa só este iPhone, se houver mais de um no cabo |
+| `--no-browser` | não abre o navegador |
+
+Favoritos e configuração ficam em `~/.locsim/config.json` (na sua home, mesmo rodando com `sudo`).
+
+## Avisos
+
+- **Roda como root**, porque criar o túnel com o iPhone exige. Por isso o servidor escuta **só em
+  `127.0.0.1`** e recusa comandos que não venham da própria página do locsim (proteção contra outros sites
+  abertos no navegador).
+- **A localização simulada continua ativa depois de fechar o locsim.** Ela só volta ao normal com
+  "Voltar à localização real" ou reiniciando o iPhone.
+- A imagem de desenvolvedor é montada de novo a cada vez que o iPhone reinicia; o locsim faz isso sozinho.
+
+## Mensagens de erro
+
+| Na tela | O que fazer |
+|---|---|
+| Conecte o iPhone pelo cabo. | Conecte o cabo USB. |
+| Desbloqueie o iPhone e toque em Confiar. | Desbloqueie e confirme "Confiar neste computador". |
+| Desbloqueie o iPhone para continuar. | Desbloqueie o iPhone. |
+| Ative o Modo de Desenvolvedor: Ajustes > Privacidade e Segurança > Modo de Desenvolvedor. | Use o botão "Mostrar opção no iPhone" e ative a opção (o iPhone reinicia). |
+| Esta versão do iOS ainda não é suportada. | O locsim precisa de iOS 17 ou mais novo. |
+| A conexão com o iPhone caiu. Reconectando… | Espere; o locsim reconecta sozinho. |
+| Rode com sudo: sudo locsim | Rode o comando com `sudo`. |
+
+## Desenvolvimento
+
+```bash
+.venv/bin/pytest            # backend (usa um iPhone falso)
+(cd web && npm test)        # frontend
+LOCSIM_DEV=1 sudo -E .venv/bin/locsim --no-browser   # backend aceitando o Vite
+(cd web && npm run dev)     # frontend com recarga automática em localhost:5173
+```
+
+O design está em [docs/superpowers/specs](docs/superpowers/specs/2026-12-12-locsim-design.md), o plano em
+[docs/superpowers/plans](docs/superpowers/plans/2026-12-12-locsim.md) e as medições com o iPhone real em
+[docs/spike.md](docs/spike.md).
 
 ## Créditos
 
 O locsim é construído sobre o [pymobiledevice3](https://github.com/doronz88/pymobiledevice3), de doronz88 e
-contribuidores (GPL-3.0). O que é usado e o que foi adaptado está em [docs/pymobiledevice3.md](docs/pymobiledevice3.md).
+contribuidores (GPL-3.0): túnel, montagem da imagem e simulação de localização vêm dele. O que é usado, o que
+foi adaptado e os contornos para comportamentos da biblioteca estão em
+[docs/pymobiledevice3.md](docs/pymobiledevice3.md).
+
+Mapa: [Leaflet](https://leafletjs.com) com tiles e busca do [OpenStreetMap](https://www.openstreetmap.org)
+(Nominatim).
 
 ## Licença
 
