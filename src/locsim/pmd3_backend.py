@@ -71,7 +71,18 @@ class Pmd3Backend:
             await self._core.close()
             self._core = None
 
+    def _ensure_monitor(self) -> None:
+        """Reinicia o monitor do TunneldCore se ele morreu.
+
+        No macOS, tirar o cabo pode fazer `monitor_usb_task` morrer com IORegistryException
+        (pymobiledevice3 11.75.0); sem ele, nenhum túnel é recriado. Ver docs/pymobiledevice3.md.
+        """
+        if self._core is not None and any(t.done() for t in self._core.tasks):
+            logger.warning("monitor USB do TunneldCore parou; reiniciando")
+            self._core.start()
+
     async def list_usb_devices(self) -> list[DeviceInfo]:
+        self._ensure_monitor()
         serials = [d.serial for d in await list_devices() if d.is_usb]
         self._info_cache = {s: i for s, i in self._info_cache.items() if s in serials}
         result = []

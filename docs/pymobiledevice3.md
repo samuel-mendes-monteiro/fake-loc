@@ -28,3 +28,4 @@ Todo arquivo desta tabela começa com o cabeçalho de crédito definido no plano
 | 2026-12-12 | 11.75.0 | `TunneldCore.get_tunnel` continua devolvendo o túnel velho por segundos depois de o cabo sair; depois troca por um com outro endereço. | Comparar o endereço do túnel, não só a presença. |
 | 2026-12-12 | 11.75.0 | `LocationSimulation.clear` não espera resposta (`expects_reply=False`). | Nenhum; a interface diz "pedido enviado". |
 | 2026-12-12 | 11.75.0 | `TunneldCore` com `usbmux_monitor=True` cria túnel também para aparelhos `Network`. | Usar só `usb_monitor` (NCM). |
+| 2026-12-12 | 11.75.0 | Ao tirar o cabo, `TunneldCore.monitor_usb_task` pode morrer com `ioregistry.exceptions.IORegistryException: Failed to create properties: 268435459` (em `OSUTILS.usb_rsd_addresses`); depois disso nenhum túnel é recriado. | `Pmd3Backend` confere `core.tasks` a cada ciclo e chama `core.start()` se o monitor morreu. |
