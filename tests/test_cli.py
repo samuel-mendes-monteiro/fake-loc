@@ -14,7 +14,7 @@ def env(monkeypatch, tmp_path):
     opened: list[str] = []
     monkeypatch.setattr(os, "geteuid", lambda: 0)
     monkeypatch.setattr(ConfigStore, "for_current_user", classmethod(lambda cls: cls(tmp_path / "c.json", None)))
-    monkeypatch.setattr(uvicorn, "run", lambda app, **kw: runs.append(kw))
+    monkeypatch.setattr(uvicorn.Server, "run", lambda self: runs.append({"host": self.config.host, "port": self.config.port}))
     monkeypatch.setattr(cli, "open_browser_later", lambda url: opened.append(url))
     return runs, opened
 
@@ -83,3 +83,18 @@ def test_parent_pid_option_starts_watcher(env, monkeypatch):
     monkeypatch.setattr(cli, "watch_parent", lambda pid, on_gone, interval=1.0: watched.append(pid))
     assert cli.main(["--no-browser", "--port", "0", "--parent-pid", "4242"]) == 0
     assert watched == [4242]
+
+
+def test_stop_server_asks_uvicorn_to_exit_then_forces(monkeypatch):
+    import threading
+
+    exited = threading.Event()
+    monkeypatch.setattr(cli.os, "_exit", lambda code: exited.set())
+
+    class FakeServer:
+        should_exit = False
+
+    server = FakeServer()
+    cli.stop_server(server, grace=0.05)
+    assert server.should_exit is True  # pede para o uvicorn encerrar sem depender de sinal
+    assert exited.wait(2)  # e força a saída se ele travar

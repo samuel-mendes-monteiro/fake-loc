@@ -5,26 +5,25 @@ const { execFile } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { appleScriptString, backendCommand, freePort, waitForServer } = require("./lib");
+const { appleScriptString, backendCommand, backendError, freePort, waitForServer } = require("./lib");
 
 const LOG_PATH = path.join(os.homedir(), "Library", "Logs", "locsim.log");
+// Cópia própria do locsim, instalada pelo `npm run app` fora das pastas protegidas do macOS (ver build-app.js).
+const RUNTIME = path.join(os.homedir(), "Library", "Application Support", "locsim", "runtime");
+const LOCSIM = path.join(RUNTIME, "bin", "locsim");
+const REBUILD_DETAIL = "Gere o app de novo: (cd desktop && npm run app), no repositório do locsim.";
 const PROMPT = "O locsim precisa da sua senha para se conectar ao iPhone pelo cabo.";
 
-function repoRoot() {
-  if (process.env.LOCSIM_REPO) return process.env.LOCSIM_REPO;
+function readLog() {
   try {
-    return JSON.parse(fs.readFileSync(path.join(__dirname, "repo.json"), "utf8")).root; // gravado no build
+    return fs.readFileSync(LOG_PATH, "utf8");
   } catch {
-    return path.resolve(__dirname, ".."); // `npm start` de dentro do repositório
+    return "";
   }
 }
 
 function startBackend(port) {
-  const locsim = path.join(repoRoot(), ".venv", "bin", "locsim");
-  if (!fs.existsSync(locsim)) {
-    return Promise.reject(new Error(`Não achei ${locsim}. Instale o locsim no repositório (veja o README).`));
-  }
-  const cmd = backendCommand({ locsim, port, parentPid: process.pid, user: os.userInfo().username, logPath: LOG_PATH });
+  const cmd = backendCommand({ locsim: LOCSIM, port, parentPid: process.pid, user: os.userInfo().username, logPath: LOG_PATH });
   const script = `do shell script ${appleScriptString(cmd)} with prompt ${appleScriptString(PROMPT)} with administrator privileges`;
   return new Promise((resolve, reject) => {
     execFile("/usr/bin/osascript", ["-e", script], (err, _stdout, stderr) => {
@@ -36,11 +35,7 @@ function startBackend(port) {
 }
 
 function logTail() {
-  try {
-    return fs.readFileSync(LOG_PATH, "utf8").trim().split("\n").slice(-8).join("\n");
-  } catch {
-    return "";
-  }
+  return readLog().trim().split("\n").slice(-8).join("\n");
 }
 
 async function fail(message, detail) {
@@ -107,6 +102,12 @@ async function main() {
     }
   });
 
+  if (!fs.existsSync(LOCSIM)) {
+    quitting = true;
+    return fail("Não achei a cópia do locsim usada pelo app.", `Falta ${LOCSIM}.\n\n${REBUILD_DETAIL}`);
+  }
+
+  fs.rmSync(LOG_PATH, { force: true }); // log antigo não pode ser confundido com o desta subida
   try {
     await startBackend(port);
   } catch (err) {
@@ -114,8 +115,12 @@ async function main() {
     if (err.message === "CANCELADO") return app.quit();
     return fail("Não foi possível iniciar o locsim.", err.message);
   }
-  if (!(await waitForServer(`${origin}/api/status`))) {
+  const up = await waitForServer(`${origin}/api/status`, { isDead: () => backendError(readLog()) !== null });
+  if (!up) {
     quitting = true;
+    if (backendError(readLog()) === "SEM_ACESSO") {
+      return fail("O macOS bloqueou o acesso a um arquivo do locsim.", `${logTail()}\n\n${REBUILD_DETAIL}`);
+    }
     return fail("O servidor do locsim não respondeu.", `${logTail()}\n\nLog completo: ${LOG_PATH}`);
   }
   await win.loadURL(`${origin}/`);

@@ -1,5 +1,8 @@
 // Gera locsim.app para este Mac e copia para ~/Applications.
-// O app usa o Python do repositório, então o caminho dele é gravado em repo.json.
+//
+// O app não roda o Python do repositório: se o projeto estiver numa pasta protegida (como ~/Documents), o macOS
+// bloqueia o processo root que a janela de senha inicia, mesmo com o locsim liberado nos Ajustes. Por isso o
+// locsim é instalado numa cópia própria em ~/Library/Application Support/locsim/runtime, fora das pastas protegidas.
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -18,7 +21,19 @@ if (!fs.existsSync(path.join(repo, "src", "locsim", "static", "index.html"))) {
   process.exit(1);
 }
 
-fs.writeFileSync(path.join(desktop, "repo.json"), JSON.stringify({ root: repo }, null, 2) + "\n");
+const runtime = path.join(os.homedir(), "Library", "Application Support", "locsim", "runtime");
+const venvPython = path.join(repo, ".venv", "bin", "python");
+const dist = path.join(repo, "dist");
+console.log("Gerando o pacote do locsim…");
+fs.rmSync(dist, { recursive: true, force: true });
+execFileSync(venvPython, ["-m", "build", "-w", "-o", dist], { cwd: repo, stdio: "inherit" });
+const wheel = fs.readdirSync(dist).find((f) => f.endsWith(".whl"));
+console.log(`Instalando em ${runtime}…`);
+fs.rmSync(runtime, { recursive: true, force: true });
+// mesmo Python do .venv do repositório (o venv aponta para o Python do sistema, fora das pastas protegidas)
+const basePython = execFileSync(venvPython, ["-c", "import sys; print(sys._base_executable)"]).toString().trim();
+execFileSync(basePython, ["-m", "venv", runtime], { stdio: "inherit" });
+execFileSync(path.join(runtime, "bin", "pip"), ["install", "-q", path.join(dist, wheel)], { stdio: "inherit" });
 run("npx", [
   "electron-packager", ".", "locsim",
   "--platform=darwin", `--arch=${process.arch}`,

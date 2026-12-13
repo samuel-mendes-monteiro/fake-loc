@@ -3,7 +3,6 @@
 import argparse
 import logging
 import os
-import signal
 import socket
 import sys
 import threading
@@ -53,6 +52,7 @@ def watch_parent(pid: int, on_gone: Callable[[], None], interval: float = 1.0) -
             try:
                 os.kill(pid, 0)
             except ProcessLookupError:
+                print(f"locsim: o app (processo {pid}) fechou; encerrando o servidor.", file=sys.stderr, flush=True)
                 on_gone()
                 return
             except PermissionError:
@@ -61,8 +61,12 @@ def watch_parent(pid: int, on_gone: Callable[[], None], interval: float = 1.0) -
     threading.Thread(target=loop, name="locsim-parent-watch", daemon=True).start()
 
 
-def stop_server() -> None:
-    os.kill(os.getpid(), signal.SIGINT)  # o uvicorn trata como Ctrl+C e encerra com calma
+def stop_server(server: uvicorn.Server, grace: float = 10.0) -> None:
+    """Encerra o servidor sem depender de sinal; se o encerramento travar, força a saída depois de `grace` s."""
+    server.should_exit = True
+    timer = threading.Timer(grace, os._exit, args=[0])
+    timer.daemon = True
+    timer.start()
 
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -101,10 +105,12 @@ def main(argv: list[str] | None = None) -> int:
     print(NOTICE)
     if not args.no_browser:
         open_browser_later(url)
-    if args.parent_pid is not None:
-        watch_parent(args.parent_pid, stop_server)
     logging.basicConfig(level=logging.WARNING)
-    uvicorn.run(app, host=HOST, port=port, log_level="warning")
+    server = uvicorn.Server(uvicorn.Config(app, host=HOST, port=port, log_level="warning"))
+    if args.parent_pid is not None:
+        print(f"locsim: encerra junto com o app (processo {args.parent_pid}).", file=sys.stderr, flush=True)
+        watch_parent(args.parent_pid, lambda: stop_server(server))
+    server.run()
     return 0
 
 

@@ -64,8 +64,8 @@ python3.14 -m venv .venv
 
 ## App do Mac (passo a passo)
 
-O app é para uso pessoal: ele usa o Python instalado na pasta do repositório, então precisa da
-[instalação](#instalação) acima feita antes, e a pasta não pode mudar de lugar.
+O app é para uso pessoal e é gerado a partir do repositório, então precisa da [instalação](#instalação) acima
+feita antes.
 
 1. Instale o locsim e compile a interface (seção [Instalação](#instalação)).
 2. Instale as dependências do app (precisa do Node.js 20+):
@@ -73,7 +73,8 @@ O app é para uso pessoal: ele usa o Python instalado na pasta do repositório, 
    cd desktop
    npm install
    ```
-3. Gere o app. Ele é copiado para `~/Applications/locsim.app`:
+3. Gere o app. Ele é copiado para `~/Applications/locsim.app`, e uma cópia do locsim é instalada em
+   `~/Library/Application Support/locsim/runtime`:
    ```bash
    npm run app
    ```
@@ -87,10 +88,12 @@ O app é para uso pessoal: ele usa o Python instalado na pasta do repositório, 
 Como funciona:
 
 - **Porta:** o app escolhe uma porta livre sozinho, então não importa se a 8000 estiver ocupada.
+- **Cópia própria:** o macOS bloqueia o processo root de abrir pastas protegidas como `~/Documents`, mesmo com o
+  app liberado em Ajustes > Privacidade. Por isso o app não roda o Python do repositório, e sim uma cópia
+  instalada numa pasta que não é protegida.
 - **Encerramento:** o servidor Python roda como root e termina sozinho quando o app fecha, mesmo se o app travar.
 - **Log:** fica em `~/Library/Logs/locsim.log`. É o primeiro lugar para olhar se algo der errado.
-- **Atualizar:** depois de um `git pull`, rode de novo `(cd web && npm run build)`. Só é preciso rodar
-  `npm run app` de novo se algo dentro de `desktop/` mudar.
+- **Atualizar:** depois de um `git pull`, rode `(cd web && npm run build)` e `(cd desktop && npm run app)`.
 - **Ícone:** usa o ícone padrão do Electron.
 
 ## Uso pelo Terminal

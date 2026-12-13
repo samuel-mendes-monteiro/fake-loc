@@ -34,9 +34,17 @@ function freePort() {
   });
 }
 
-async function waitForServer(url, { timeoutMs = 60000, intervalMs = 300, fetchFn = fetch } = {}) {
+/** Classifica o log do servidor durante a subida: null (tudo certo até agora), "SEM_ACESSO" ou "FALHOU". */
+function backendError(log) {
+  if (/Operation not permitted/.test(log)) return "SEM_ACESSO"; // macOS bloqueou a pasta do projeto
+  if (/Fatal Python error|Traceback \(most recent call last\)|já está em uso|Rode com sudo/.test(log)) return "FALHOU";
+  return null;
+}
+
+async function waitForServer(url, { timeoutMs = 60000, intervalMs = 300, fetchFn = fetch, isDead = () => false } = {}) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
+    if (isDead()) return false;
     try {
       const res = await fetchFn(url);
       if (res.ok) return true;
@@ -48,4 +56,4 @@ async function waitForServer(url, { timeoutMs = 60000, intervalMs = 300, fetchFn
   return false;
 }
 
-module.exports = { shellQuote, appleScriptString, backendCommand, freePort, waitForServer };
+module.exports = { shellQuote, appleScriptString, backendCommand, backendError, freePort, waitForServer };

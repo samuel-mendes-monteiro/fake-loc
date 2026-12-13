@@ -35,9 +35,12 @@ Escolhida: A, porque o app é só para este Mac.
 
 - Código em `desktop/` (JavaScript puro, sem etapa de compilação); `npm run app` gera `locsim.app` com
   `@electron/packager` e copia para `~/Applications`.
-- O caminho do repositório é gravado no build (`desktop/repo.json`, fora do git).
+- **Mudança após o teste real:** o app não roda o `.venv` do repositório. O macOS (TCC) bloqueia o processo root
+  iniciado pela janela de senha de ler `~/Documents`, mesmo com o app liberado nos Ajustes. Por isso o
+  `npm run app` gera o wheel e o instala em `~/Library/Application Support/locsim/runtime`.
 - O backend ganha `--parent-pid PID`: termina sozinho quando o processo do app some. O app não consegue matar um
-  processo root, e assim um app fechado à força também não deixa o Python rodando.
+  processo root, e assim um app fechado à força também não deixa o Python rodando. No teste real, o encerramento
+  por sinal não terminava (nem com SIGTERM), então o servidor pede para o uvicorn parar e força a saída em 10 s.
 - Como `osascript` não define `SUDO_USER`, o app passa `SUDO_USER=<usuário>` para a config continuar na home do
   usuário (`~/.locsim`).
 - Log do backend em `~/Library/Logs/locsim.log`.
