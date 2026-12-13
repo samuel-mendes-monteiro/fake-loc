@@ -114,7 +114,7 @@ class DeviceManager:
                 raise NOT_READY
             try:
                 await asyncio.wait_for(op(session), self._call_timeout)
-            except Exception as exc:  # a supervisão nunca pode morrer
+            except Exception as exc:
                 err = translate(exc)
                 logger.warning("comando falhou: %r", exc)
                 await self._drop_session()
