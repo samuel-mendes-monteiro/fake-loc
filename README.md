@@ -2,8 +2,39 @@
 
 Simula a localização do iPhone pelo Mac: um mapa no navegador onde um clique muda o GPS do aparelho.
 
-Um comando (`sudo locsim`) cuida do túnel com o iPhone (iOS 17+), monta a imagem de desenvolvedor, abre
-`http://localhost:8000` e se reconecta sozinho se o cabo sair.
+## O problema
+
+Dá para mudar a localização do iPhone pelo Mac com o [pymobiledevice3](https://github.com/doronz88/pymobiledevice3),
+mas o caminho é trabalhoso:
+
+- abrir **três terminais** e rodar comandos longos, na ordem certa, com `sudo`;
+- copiar coordenadas do Google Maps e colar no comando;
+- lidar com erros confusos (`TimeoutError`, a pergunta "Choose device", túnel que cai quando o cabo sai);
+- cuidar para não mexer no aparelho errado (outro iPhone na mesma rede também aparece na lista).
+
+## A ideia
+
+Um **único comando** que faz tudo isso sozinho e mostra um **mapa**: você clica num lugar e o iPhone passa a
+estar lá. Sem copiar coordenadas, sem terminais extras e com mensagens de erro em português que dizem o que fazer.
+
+O locsim não reinventa a comunicação com o iPhone: ele usa o `pymobiledevice3` como biblioteca e cuida da parte
+que faltava, a experiência de uso.
+
+## O que eu fiz
+
+- **Interface web** (TypeScript + Vite + Leaflet): mapa do OpenStreetMap, busca de endereços, favoritos, botão
+  "Voltar à localização real" e modo escuro.
+- **Barra de status** sempre visível: verde só quando o iPhone confirmou a localização, amarelo enquanto conecta,
+  vermelho quando você precisa agir.
+- **Backend em Python** (FastAPI): cria o túnel com o iPhone (iOS 17+), monta a imagem de desenvolvedor e envia
+  a localização, tudo pelo `pymobiledevice3`.
+- **Reconexão automática:** se o cabo sair e voltar, o locsim recria a conexão e reaplica o último ponto.
+- **Só cabo USB:** nunca age em aparelhos conectados pelo Wi-Fi, o que evita mexer no iPhone errado.
+- **Seguro por padrão:** roda como root (exigência do túnel), por isso escuta só em `127.0.0.1` e recusa pedidos
+  vindos de outros sites.
+- **Contornos para dois bugs do pymobiledevice3** achados testando com um iPhone real (o monitor USB morria ao
+  tirar o cabo, e a reconexão travava no túnel antigo). Detalhes em [docs/pymobiledevice3.md](docs/pymobiledevice3.md).
+- **Testes:** 90 no backend (com um iPhone falso) e 15 no frontend.
 
 ## Requisitos
 
