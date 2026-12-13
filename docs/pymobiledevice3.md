@@ -7,6 +7,11 @@ de doronz88 e contribuidores, licenciado sob a GPL-3.0. Versão de referência: 
 
 | Módulo | Para quê |
 |---|---|
+| `pymobiledevice3.tunneld.server.TunneldCore` (só `usb_monitor`) | detectar o cabo e criar/recriar o túnel |
+| `pymobiledevice3.remote.remote_service_discovery.RemoteServiceDiscoveryService` | conexão RSD sobre o túnel |
+| `pymobiledevice3.services.mobile_image_mounter.auto_mount` | montar a imagem de desenvolvedor |
+| `pymobiledevice3.services.dvt.instruments` (`DvtProvider`, `LocationSimulation`) | definir e limpar a localização |
+| `pymobiledevice3.usbmux.list_devices` | listar aparelhos no cabo |
 
 ## Copiado/adaptado
 
@@ -19,3 +24,7 @@ Todo arquivo desta tabela começa com o cabeçalho de crédito definido no plano
 
 | Data | Versão | Sintoma | Contorno |
 |---|---|---|---|
+| 2026-12-12 | 11.75.0 | Com o cabo fora, `LocationSimulation.set` fica bloqueado ~10 s antes de `ConnectionTerminatedError`. | Limite de 3 s em toda chamada ao iPhone. |
+| 2026-12-12 | 11.75.0 | `TunneldCore.get_tunnel` continua devolvendo o túnel velho por segundos depois de o cabo sair; depois troca por um com outro endereço. | Comparar o endereço do túnel, não só a presença. |
+| 2026-12-12 | 11.75.0 | `LocationSimulation.clear` não espera resposta (`expects_reply=False`). | Nenhum; a interface diz "pedido enviado". |
+| 2026-12-12 | 11.75.0 | `TunneldCore` com `usbmux_monitor=True` cria túnel também para aparelhos `Network`. | Usar só `usb_monitor` (NCM). |
