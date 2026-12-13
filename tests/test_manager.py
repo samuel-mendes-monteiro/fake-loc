@@ -285,3 +285,30 @@ async def test_stop_does_not_clear(make):
     assert ("clear",) not in backend.sessions[0].calls
     assert backend.sessions[0].closed
     assert backend.closed
+
+
+async def test_reconnect_ignores_stale_tunnel_after_cable_out(make):
+    # O TunneldCore continua listando o túnel velho por segundos depois que o cabo sai (docs/spike.md).
+    backend = FakeBackend([IPHONE])
+    mgr = await make(backend)
+    await wait_state(mgr, State.PRONTO)
+    backend.devices = []  # cabo fora, túnel "t1" ainda listado
+    await wait_state(mgr, State.SEM_APARELHO)
+    backend.devices = [IPHONE]  # cabo de volta, ainda com o túnel velho
+    await wait_state(mgr, State.CONECTANDO_TUNEL)
+    await asyncio.sleep(0.05)
+    assert len(backend.sessions) == 1
+    backend.tunnels = {IPHONE.udid: "t2"}
+    await wait_state(mgr, State.PRONTO)
+    assert len(backend.sessions) == 2
+
+
+async def test_stale_tunnel_is_used_after_grace(make):
+    backend = FakeBackend([IPHONE])
+    mgr = await make(backend, stale_grace=0.05)
+    await wait_state(mgr, State.PRONTO)
+    backend.devices = []
+    await wait_state(mgr, State.SEM_APARELHO)
+    backend.devices = [IPHONE]
+    await wait_until(lambda: len(backend.sessions) == 2, timeout=1.0)
+    await wait_state(mgr, State.PRONTO)

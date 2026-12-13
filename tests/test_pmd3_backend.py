@@ -42,3 +42,34 @@ async def test_restarts_dead_usb_monitor(monkeypatch):
     assert core.starts == 2
     assert not core.tasks[0].done()
     await backend.close()
+
+
+async def test_open_session_gives_up_fast_on_dead_tunnel(monkeypatch):
+    class Tunnel:
+        address, port = "fd00::1", 1234
+
+    class HangingRsd:
+        def __init__(self, address):
+            pass
+
+        async def __aenter__(self):
+            await asyncio.sleep(3600)  # túnel morto: connect() só desiste no timeout do sistema (~75 s)
+
+        async def __aexit__(self, *exc):
+            return False
+
+    core = FakeCore()
+    core.get_tunnel = lambda udid: Tunnel()
+    monkeypatch.setattr(pmd3_backend, "RemoteServiceDiscoveryService", HangingRsd)
+    backend = Pmd3Backend(core_factory=lambda: core, rsd_timeout=0.05)
+    await backend.start()
+    loop = asyncio.get_running_loop()
+    started = loop.time()
+    try:
+        await backend.open_session("U", lambda stage: None)
+    except TimeoutError:
+        pass
+    else:
+        raise AssertionError("open_session devia desistir")
+    assert loop.time() - started < 1
+    await backend.close()

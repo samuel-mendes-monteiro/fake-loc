@@ -29,6 +29,7 @@ class DeviceManager:
         diagnose_after: float = 5.0,
         call_timeout: float = 3.0,
         open_timeout: float = 120.0,
+        stale_grace: float = 15.0,
         backoff: Sequence[float] = (1, 2, 5, 10),
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
@@ -39,6 +40,7 @@ class DeviceManager:
         self._diagnose_after = diagnose_after
         self._call_timeout = call_timeout
         self._open_timeout = open_timeout
+        self._stale_grace = stale_grace
         self._backoff = list(backoff)
         self._sleep = sleep
 
@@ -54,6 +56,9 @@ class DeviceManager:
         self._failures = 0
         self._waiting_since: float | None = None
         self._diagnosed = False
+        # (udid, túnel, quando): túnel que existia quando o cabo saiu; o TunneldCore ainda o lista por
+        # alguns segundos depois (docs/spike.md), e conectar nele trava até o timeout do sistema.
+        self._stale: tuple[str, str | None, float] | None = None
 
     # ---------- API pública ----------
 
@@ -145,6 +150,7 @@ class DeviceManager:
         if self._pinned is not None:
             devices = [d for d in devices if d.udid == self._pinned]
 
+        self._remember_stale_tunnel(devices)
         device = self._pick(devices)
         current = self._session.info.udid if self._session is not None else None
         if self._session is not None and (device is None or device.udid != current):
@@ -166,7 +172,7 @@ class DeviceManager:
             self._publish(state=State.ERRO, device=device, location=None, error=unsupported, candidates=devices)
             return
 
-        tunnel = self._backend.tunnel_id(device.udid)
+        tunnel = self._fresh_tunnel(device.udid)
         if self._session is not None:
             if tunnel == self._session_tunnel:
                 return
@@ -177,6 +183,24 @@ class DeviceManager:
             return
         self._reset_wait()
         await self._open(device, devices, tunnel)
+
+    def _remember_stale_tunnel(self, devices: list[DeviceInfo]) -> None:
+        tracked = self._status.device
+        if tracked is None or any(d.udid == tracked.udid for d in devices):
+            return
+        tunnel = self._session_tunnel or self._backend.tunnel_id(tracked.udid)
+        self._stale = (tracked.udid, tunnel, time.monotonic())
+
+    def _fresh_tunnel(self, udid: str) -> str | None:
+        tunnel = self._backend.tunnel_id(udid)
+        if self._stale is None:
+            return tunnel
+        stale_udid, stale_tunnel, since = self._stale
+        if stale_udid == udid and tunnel == stale_tunnel and time.monotonic() - since < self._stale_grace:
+            return None  # ainda é o túnel de antes de o cabo sair: espera o novo
+        if stale_udid == udid:
+            self._stale = None
+        return tunnel
 
     def _pick(self, devices: list[DeviceInfo]) -> DeviceInfo | None:
         by_udid = {d.udid: d for d in devices}
@@ -213,6 +237,8 @@ class DeviceManager:
             if stage == "mount":
                 self._publish(state=State.MONTANDO_IMAGEM, device=device, location=None, candidates=devices)
 
+        error = self._status.error if self._status.error and self._status.error.code == "DISCONNECTED" else None
+        self._publish(state=State.CONECTANDO_TUNEL, device=device, location=None, error=error, candidates=devices)
         async with self._lock:
             try:
                 session = await asyncio.wait_for(self._backend.open_session(device.udid, on_stage), self._open_timeout)

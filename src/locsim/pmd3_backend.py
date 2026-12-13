@@ -5,6 +5,7 @@ ele detecta o iPhone, cria o túnel e o recria quando o cabo volta. Aqui só abr
 a imagem de desenvolvedor e mantemos o canal de localização em cima do túnel que ele mantém.
 """
 
+import asyncio
 import logging
 from collections.abc import Callable
 from contextlib import AsyncExitStack
@@ -57,8 +58,9 @@ class Pmd3Session:
 
 
 class Pmd3Backend:
-    def __init__(self, core_factory: Callable[[], TunneldCore] = make_core) -> None:
+    def __init__(self, core_factory: Callable[[], TunneldCore] = make_core, rsd_timeout: float = 5.0) -> None:
         self._core_factory = core_factory
+        self._rsd_timeout = rsd_timeout  # túnel morto faz o connect esperar o timeout do sistema (~75 s)
         self._core: TunneldCore | None = None
         self._info_cache: dict[str, DeviceInfo] = {}
 
@@ -130,7 +132,9 @@ class Pmd3Backend:
             raise ConnectionError("túnel sumiu antes de abrir a sessão")
         stack = AsyncExitStack()
         try:
-            rsd = await stack.enter_async_context(RemoteServiceDiscoveryService((tun.address, tun.port)))
+            rsd = await asyncio.wait_for(
+                stack.enter_async_context(RemoteServiceDiscoveryService((tun.address, tun.port))), self._rsd_timeout
+            )
             on_stage("mount")
             try:
                 await auto_mount(rsd)
